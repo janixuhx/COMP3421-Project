@@ -21,3 +21,23 @@
     background-color: rgba(0, 0, 0, 0.001);        /* 半透明黑底，让毛玻璃变暗 */
     backdrop-filter: blur(4px) brightness(0.55);  /* 背后内容变暗 + 保持模糊 */
 }
+
+body {
+    /* 把原本写在 hero-section 里的背景图移到这里 */
+    background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.6)), url('../img/bg.JPG');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.glass-card {
+    /* 1. 更透明的白底（0.2 代表 20% 不透明度，你可以改成 0.1 甚至 0.05） */
+    background: rgba(255, 255, 255, 0.2);
+
+    /* 2. 毛玻璃核心代码：让背景模糊 */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px); /* 兼容苹果 Safari */
+
+    /* 3. 白色描边：1像素实线，半透明白色（0.6）比纯白更自然 */
+    border: 1px solid rgba(255, 255, 255, 0.6);
+}

@@ -1,0 +1,23 @@
+.chicle-regular {
+    font-family: "Chicle", cursive;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.guest-btn {
+    font-weight: 500;
+    color: #f8f9fa;
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+    transition: background-color 0.25s ease,
+    backdrop-filter 0.25s ease,
+    border-color 0.25s ease;
+}
+
+/* 用 .btn.guest-btn:hover 提高优先级，压过 .btn-outline-light:hover */
+.btn.guest-btn:hover {
+    color: #f8f9fa;                               /* 文字保持浅色，不变黑 */
+    border-color: #f8f9fa;                        /* 边框保持浅色 */
+    background-color: rgba(0, 0, 0, 0.001);        /* 半透明黑底，让毛玻璃变暗 */
+    backdrop-filter: blur(4px) brightness(0.55);  /* 背后内容变暗 + 保持模糊 */
+}

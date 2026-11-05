@@ -1,0 +1,326 @@
+/* --- 侧边栏卡片 --- */
+.sidebar .search-panel-container {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05); /* 加一点阴影看起来不那么平 */
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    border: 1px solid #eee;
+    border-top: 4px solid #A02337;
+}
+
+.sidebar select,
+.sidebar input{
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* 搜索按钮占满整行 */
+.sidebar .btn-search-submit {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+
+/* 1. 强制 Label 左对齐（解决 Department 居中的问题） */
+.sidebar .form-row > label {
+    text-align: left !important;
+    display: block;
+    width: 100%;
+    margin-bottom: 4px;
+}
+
+/* 4. 约束复选框大小，防止被拉伸 */
+.ms-option input[type="checkbox"] {
+    width: auto; /* 覆盖全局 input width: 100% 的影响 */
+    height: auto;
+    margin: 0 ;
+    flex-shrink: 0; /* 防止被挤压变形 */
+}
+
+
+/* =========================================
+   1. 页面主布局 (不再需要左右分栏)
+   ========================================= */
+.page-layout {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+}
+.main-content {
+    width: 100%;
+}
+
+/* 工具栏及筛选按钮 */
+.toolbar {
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: flex-start;
+}
+.filter-toggle-btn {
+    background: #fff;
+    color: #1e4fa8;
+    border: 1px solid #1e4fa8;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.filter-toggle-btn:hover {
+    background: #1e4fa8;
+    color: #fff;
+}
+
+/* =========================================
+   2. 侧边栏（抽屉模式）
+   ========================================= */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 340px;
+    height: 100vh;
+    background: var(--bg-color, #f4f7f6); /* 使用全局底色 */
+    z-index: 1000;
+    padding: 20px;
+    overflow-y: auto; /* 内容过多可滚动 */
+    box-shadow: 4px 0 20px rgba(0,0,0,0.1);
+
+    /* 核心：默认移出屏幕左侧 */
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 打开时的状态 */
+.sidebar.open {
+    transform: translateX(0);
+}
+
+/* 关闭按钮 */
+.sidebar-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: #fff;
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    color: #666;
+}
+
+/* 遮罩层 */
+.sidebar-overlay {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s;
+}
+.sidebar-overlay.open {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* CSS 部分 (几乎可以直接抄 Lab 3) */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 20px;
+}
+.product-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 15px;
+    border: 1px solid #e2e8f0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease; /* 为悬停做准备 */
+}
+.product-card:hover {
+    transform: translateY(-5px); /* 借用 Lab 3 的悬停上浮效果 */
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* CSS 部分 (借用 Lab 5 思想) */
+.card-image-wrapper {
+    position: relative; /* 父相 */
+    height: 180px;
+    margin-bottom: 15px;
+}
+.card-image-wrapper img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 6px;
+}
+.status-tag {
+    position: absolute; /* 子绝 */
+    top: 10px; right: 10px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #fff;
+}
+.tag-like-new { background-color: #22c55e; } /* 绿色 */
+.tag-handwritten { background-color: #a855f7; } /* 紫色 */
+
+/* =========================================
+   browse.html 高级搜索面板 (Subject Search)
+   ========================================= */
+
+.search-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: #A02337;
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eee;
+}
+.multi-select { position: relative; width: 100%; box-sizing: border-box;}
+.ms-toggle {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: #fff; border: 1px solid #ccc;
+    border-radius: 6px; cursor: pointer; font: inherit; text-align: left;
+    box-sizing: border-box;
+}
+.ms-panel {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: #fff; border: 1px solid #ccc; border-radius: 6px;
+    box-shadow: 0 6px 16px rgba(0,0,0,.12); padding: 6px 0; max-height: 240px; overflow: auto;
+    width: 100%; /* 宽度严格等于父级 */
+    box-sizing: border-box;
+    z-index: 99; /* 确保浮在上面 */
+}
+.ms-option {
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer;
+    flex-direction: row; /* 强制横向排列 */
+    justify-content: flex-start; /* 靠左对齐 */
+    padding: 10px 12px;
+    white-space: nowrap; /* 文字绝不换行 */
+    width: 100%;
+    box-sizing: border-box;
+}
+.ms-option:hover { background: #f5f5f5; width: 100%; box-sizing: border-box; }
+.ms-actions {
+    display: flex; justify-content: space-between; gap: 8px;
+    border-top: 1px solid #eee;
+    flex-wrap: nowrap; /* 按钮不换行 */
+    padding: 10px 12px;
+}
+.ms-actions button {
+    background: none; border: none; color: #2563eb; cursor: pointer; font: inherit;
+    white-space: nowrap; /* 按钮文字不换行 */
+    padding: 0;
+    font-size: 13px;
+}
+
+
+/* =========================================
+   搜索模式 Tab 切换
+   ========================================= */
+.search-mode-tabs {
+    display: flex;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.mode-tab {
+    background: transparent;
+    border: none;
+    font-weight: 600;
+    color: #64748b; /* 默认未选中的灰色 */
+    cursor: pointer;
+    transition: all 0.3s ease;
+    flex: 1; /* 平分宽度 */
+    padding: 10px 5px;
+    white-space: nowrap; /* 文字不换行 */
+    font-size: 14px;
+    border-radius: 6px;
+    text-align: center;
+}
+
+/* 悬停时的效果 */
+.mode-tab:hover {
+    background: #f1f5f9;
+    color: #1e4fa8;
+}
+
+/* 选中时的效果：背景变深，字体变大变白 */
+.mode-tab.active {
+    background-color: #1e4fa8; /* 主色调 */
+    color: #ffffff;
+    font-size: 1.05rem; /* 字体稍微放大 */
+    box-shadow: 0 4px 12px rgba(30, 79, 168, 0.2); /* 加一点阴影更立体 */
+}
+
+
+/* 表单行：左边标签，右边输入框 */
+.form-row {
+    display: flex;
+    flex-direction: column; /* 上下排列 */
+    align-items: stretch;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.form-row label {
+    width: 160px; /* 固定左侧标签宽度，保证对齐 */
+    font-weight: 600;
+    color: #56637a;
+    text-align: right;
+    margin-right: 20px;
+}
+
+.form-row input[type="text"],
+.form-row select {
+    flex: 1; /* 右侧输入框占满剩余空间 */
+    padding: 10px 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 1rem;
+    transition: all 0.2s;
+    background: #f8fafc;
+}
+
+/* 借用 Lab 4 的焦点状态 */
+.form-row input[type="text"]:focus,
+.form-row select:focus {
+    outline: none;
+    border-color: #1e4fa8;
+    box-shadow: 0 0 0 3px rgba(30, 79, 168, 0.15);
+    background: #fff;
+}
+
+/* 按钮区域居右 */
+.form-actions {
+    text-align: right;
+    margin-top: 25px;
+}
+
+.btn-search-submit {
+    padding: 10px 30px;
+    background-color: #1e4fa8;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.btn-search-submit:hover {
+    background-color: #A02337; /* Hover 时变成深红色 */
+}
+
+

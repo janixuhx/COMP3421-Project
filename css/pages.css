@@ -1,0 +1,37 @@
+/* 特定页面的特殊装饰：所有页面专属的、不和其他页面共用的特殊样式，用注释分隔开不同页面的特殊装饰 */
+
+
+/* =========================================
+   1. 首页专属 (index.html)
+   ========================================= */
+/* ── 主视觉与搜索区 ── */
+.hero {
+    text-align: center;
+    padding: 80px 20px;
+    background: linear-gradient(135deg, #e0e7ff 0%, #f4f7f6 100%); /* 借用 Lab 5 渐变 */
+}
+.hero h1 { font-size: 2.5rem; margin-bottom: 10px; color: #101418; }
+.hero p { color: #56637a; margin-bottom: 30px; }
+
+.search-bar {
+    display: flex; max-width: 600px; margin: 0 auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.08); border-radius: 30px; overflow: hidden;
+    border: 2px solid transparent; transition: border-color 0.2s ease;
+}
+.search-bar:focus-within {   /* 借用 Lab 4:focus */
+    border-color: #1e4fa8;
+}
+.search-bar input {
+    flex: 1; padding: 15px 25px; border: none; outline: none; font-size: 1rem;
+}
+.search-bar button {
+    padding: 0 30px; background: #1e4fa8; color: white; border: none;
+    font-weight: 600; cursor: pointer; transition: background 0.3s;
+}
+.search-bar button:hover { background: #163978; }
+
+
+
+
+
+

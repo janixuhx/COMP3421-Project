@@ -1,0 +1,8 @@
+@media (max-width: 900px) {
+    .page-layout {
+        grid-template-columns: 1fr; /* 变单列 */
+    }
+    .sidebar .search-panel-container {
+        margin-bottom: 20px;
+    }
+}

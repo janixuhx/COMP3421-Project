@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CampusBookHub - Browse</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/browse.css">
+  <meta name="description" content="Browse and filter second-hand textbooks by course code and condition, or find study notes by department and major.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<!-- 导航栏 -->
+<header>
+  <a href="login.html" class="logo">
+    <i class="fas fa-book-open" aria-hidden="true"></i>
+    <span>CampusBookHub</span>
+  </a>
+  <nav class="main-nav">
+    <a href="index.html">Home</a>
+    <a href="wanted_board.html">Wanted Board</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div>
+    <a href="login.html" class="btn-login"><span>Return to Login</span></a>
+  </div>
+</header>
+
+<!-- ================= 页面主体 ================= -->
+<div class="page-layout">
+  <main class="main-content">
+    <!-- 工具栏（筛选按钮） -->
+    <div class="toolbar">
+      <button class="filter-toggle-btn" id="filterToggleBtn">
+        <i class="fas fa-sliders-h"></i> Filter
+      </button>
+    </div>
+
+    <!-- 右侧商品网格 -->
+    <div class="product-grid">
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 1 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <!-- 用背景色代替图片，你可以换成真实图片路径 -->
+          <img src="https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-like-new">Like New</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">COMP2411</span>
+          <h3 class="card-title">Database Systems (8th Edition)</h3>
+          <div class="card-footer">
+            <span class="price">$250</span>
+            <span class="seller"><i class="fas fa-user"></i> John D.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 2 -->
+      <article class="product-card" data-category="notes">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80" alt="Notes">
+          <span class="status-tag tag-handwritten">Handwritten</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">MATH1013</span>
+          <h3 class="card-title">Calculus Complete Summary Notes</h3>
+          <div class="card-footer">
+            <span class="price">$50</span>
+            <span class="seller"><i class="fas fa-user"></i> Sarah W.</span>
+          </div>
+        </div>
+      </article>
+      <!-- 商品 3 -->
+      <article class="product-card" data-category="textbook">
+        <div class="card-image-wrapper">
+          <img src="https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80" alt="Textbook">
+          <span class="status-tag tag-used">Used</span>
+        </div>
+        <div class="card-content">
+          <span class="course-code">PHYS1001</span>
+          <h3 class="card-title">University Physics with Modern Physics</h3>
+          <div class="card-footer">
+            <span class="price">$120</span>
+            <span class="seller"><i class="fas fa-user"></i> Mike T.</span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+</div>
+
+<!-- ================= 抽屉侧边栏 (真正的搜索表单在这里) ================= -->
+<!-- 1. 遮罩层 -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<!-- 2. 抽屉本身 -->
+<aside class="sidebar" id="sidebar">
+  <!-- 关闭按钮 -->
+  <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
+
+  <!-- 完整的搜索表单 -->
+  <section class="search-panel-container">
+    <h2 class="search-title">Search Materials</h2>
+
+    <div class="search-mode-tabs">
+      <button type="button" class="mode-tab active" data-mode="exact">Textbooks</button>
+      <button type="button" class="mode-tab" data-mode="fuzzy">Study Notes</button>
+    </div>
+
+    <form class="search-form" id="searchForm" autocomplete="off">
+      <!-- 1. 教材区块 -->
+      <div id="textbook-fields" class="search-fields-group">
+        <div class="form-row">
+          <label for="department-textbook">Department</label>
+          <select id="department-textbook" name="department_textbook">
+            <option value="">Select a Department...</option>
+            <option value="comp">Department of Computing (COMP)</option>
+            <option value="math">Department of Applied Mathematics (AMA)</option>
+            <option value="eng">Faculty of Engineering (ENG)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 2. 笔记区块 -->
+      <div id="note-fields" class="search-fields-group" style="display: none;">
+        <div class="form-row">
+          <label for="department">Department</label>
+          <select id="department" name="department_note">
+            <option value="">Select a Department...</option>
+            <option value="comp">Department of Computing (COMP)</option>
+            <option value="math">Department of Applied Mathematics (AMA)</option>
+            <option value="eng">Faculty of Engineering (ENG)</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label id="format-label">Notes Format</label>
+          <div class="multi-select" id="format-select">
+            <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="format-label">
+              <span class="ms-summary">Any Format</span>
+              <span class="ms-arrow">▾</span>
+            </button>
+            <div class="ms-panel" hidden>
+              <label class="ms-option"><input type="checkbox" name="format" value="pdf"> PDF</label>
+              <label class="ms-option"><input type="checkbox" name="format" value="docx"> Word (DOCX)</label>
+              <label class="ms-option"><input type="checkbox" name="format" value="pptx"> PPT</label>
+              <div class="ms-actions">
+                <button type="button" data-action="clear">Clear</button>
+                <button type="button" data-action="all">Select All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 共通选项 -->
+      <div class="search-fields-group">
+        <div class="form-row">
+          <label id="condition-label">Condition</label>
+          <div class="multi-select" id="condition-select">
+            <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="condition-label">
+              <span class="ms-summary">Any Condition</span>
+              <span class="ms-arrow">▾</span>
+            </button>
+            <div class="ms-panel" hidden>
+              <label class="ms-option"><input type="checkbox" name="condition" value="new"> Brand New</label>
+              <label class="ms-option"><input type="checkbox" name="condition" value="like-new"> Like New</label>
+              <label class="ms-option"><input type="checkbox" name="condition" value="used"> Used</label>
+              <div class="ms-actions">
+                <button type="button" data-action="clear">Clear</button>
+                <button type="button" data-action="all">Select All</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 提交按钮 -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn-search-submit">Done</button>
+      </div>
+    </form>
+  </section>
+</aside>
+
+<script src="js/browse.js" defer></script>
+<script src="js/main.js" defer></script>
+</body>
+</html>

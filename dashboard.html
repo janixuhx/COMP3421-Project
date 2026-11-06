@@ -38,7 +38,6 @@
 </header>
 <!-- 主体容器 -->
 <div class="main-container">
-
     <!-- 左侧边栏 -->
     <aside class="sidebar">
         <div class="user-info">
@@ -51,7 +50,6 @@
             </div>
         </div>
         <ul class="nav-menu">
-            <!-- 使用 onclick 触发 JS 切换 Tab，并传入对应的 id -->
             <li class="nav-item active" onclick="switchTab('overview', this)">📊 Overview</li>
             <li class="nav-item" onclick="switchTab('listings', this)">📚 My Listings</li>
             <li class="nav-item" onclick="switchTab('wanted', this)">🔍 My Wanted</li>
@@ -61,8 +59,7 @@
     </aside>
     <!-- 右侧内容区 -->
     <main class="content-area">
-
-        <!-- 1. Overview 区块 -->
+        <!-- Overview 区块 -->
         <section id="overview" class="content-section active">
             <h2>Dashboard Overview</h2>
             <div class="stats-grid">
@@ -82,7 +79,7 @@
             <p style="color: var(--text-light);">Welcome back! Here is what is happening with your account today.</p>
         </section>
 
-        <!-- 2. My Listings 区块 -->
+        <!-- My Listings 区块 -->
         <section id="listings" class="content-section">
             <h2>My Listings (Textbooks & Notes)</h2>
             <!-- 列表项 1 -->
@@ -114,7 +111,7 @@
                 </div>
             </div>
         </section>
-        <!-- 3. My Orders 区块 (最复杂的工作流) -->
+        <!-- 3. My Orders 区块 (工作流) -->
         <section id="orders" class="content-section">
             <h2>My Orders</h2>
 
@@ -147,7 +144,7 @@
                 </div>
             </div>
         </section>
-        <!-- 4. Notifications 区块 (双向匹配) -->
+        <!-- Notifications 区块 (双向匹配) -->
         <section id="notifications" class="content-section">
             <h2>Notifications</h2>
 

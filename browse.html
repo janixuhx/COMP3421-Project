@@ -323,26 +323,18 @@
   </main>
 </div>
 
-<!-- ================= 抽屉侧边栏 (真正的搜索表单在这里) ================= -->
-<!-- 1. 遮罩层 -->
+<!-- ================= 抽屉侧边栏 (搜索表单) ================= -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
-<!-- 2. 抽屉本身 -->
 <aside class="sidebar" id="sidebar">
-  <!-- 关闭按钮 -->
   <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
-
-  <!-- 完整的搜索表单 -->
   <section class="search-panel-container">
     <h2 class="search-title">Search Materials</h2>
-
     <div class="search-mode-tabs">
       <button type="button" class="mode-tab active" data-mode="exact">Textbooks</button>
       <button type="button" class="mode-tab" data-mode="fuzzy">Study Notes</button>
     </div>
-
     <form class="search-form" id="searchForm" autocomplete="off">
-      <!-- 1. 教材区块 -->
+      <!-- 教材区块 -->
       <div id="textbook-fields" class="search-fields-group">
         <div class="form-row">
           <label for="department-textbook">Department</label>
@@ -354,8 +346,7 @@
           </select>
         </div>
       </div>
-
-      <!-- 2. 笔记区块 -->
+      <!-- 笔记区块 -->
       <div id="note-fields" class="search-fields-group" style="display: none;">
         <div class="form-row">
           <label for="department">Department</label>
@@ -385,8 +376,7 @@
           </div>
         </div>
       </div>
-
-      <!-- 3. 共通选项 -->
+      <!-- 共通选项 -->
       <div class="search-fields-group">
         <div class="form-row">
           <label id="condition-label">Condition</label>
@@ -407,7 +397,6 @@
           </div>
         </div>
       </div>
-
       <!-- 提交按钮 -->
       <div class="form-actions">
         <button type="submit" class="btn btn-search-submit">Done</button>

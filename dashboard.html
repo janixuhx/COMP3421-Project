@@ -10,10 +10,8 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 <body>
 <!-- 导航栏 -->
@@ -42,9 +40,12 @@
     <!-- 左侧边栏 -->
     <aside class="sidebar">
         <div class="user-info">
-            <div class="avatar">👤</div>
-            <h3>Yanzhen</h3>
-            <p style="font-size: 0.8rem; color: #aaa;">Front-end Developer</p>
+            <div class="avatar">
+                <span class="default-avatar">👤</span>
+                <img src="img/photo.jpg" alt="User Avatar" class="custom-avatar-img" onerror="this.style.display='none';">
+            </div>
+            <h3>Zzzz</h3>
+            <p style="font-size: 0.8rem; color: #aaa;">这是一条个性签名😆</p>
             <div style="margin-top: 15px; display: flex; gap: 5px; justify-content: center;">
                 <button class="btn btn-primary" style="font-size: 0.7rem;">+ Item</button>
                 <button class="btn btn-outline" style="color: white; font-size: 0.7rem;">+ Wanted</button>
@@ -83,33 +84,8 @@
         <!-- My Listings 区块 -->
         <section id="listings" class="content-section">
             <h2>My Listings (Textbooks & Notes)</h2>
-            <!-- 列表项 1 -->
-            <div class="list-item">
-                <div class="list-info">
-                    <h4>Calculus: Early Transcendentals (8th Edition)</h4>
-                    <p>Course: AMA1110 | Price: $150</p>
-                    <div style="margin-top: 5px;">
-                        <span class="tag used">Used</span>
-                    </div>
-                </div>
-                <div class="action-buttons">
-                    <button class="btn btn-outline">Edit</button>
-                    <button class="btn btn-danger">Delete</button>
-                </div>
-            </div>
-            <!-- 列表项 2 -->
-            <div class="list-item">
-                <div class="list-info">
-                    <h4>COMP2411 Lecture Notes (Handwritten)</h4>
-                    <p>Course: COMP2411 | Price: $80</p>
-                    <div style="margin-top: 5px;">
-                        <span class="tag" style="background-color: #d1f2eb; color: #117864;">Handwritten</span>
-                    </div>
-                </div>
-                <div class="action-buttons">
-                    <button class="btn btn-outline">Edit</button>
-                    <button class="btn btn-danger">Delete</button>
-                </div>
+            <!-- 给容器加个 ID -->
+            <div id="listings-container">
             </div>
         </section>
         <!-- 3. My Orders 区块 (工作流) -->

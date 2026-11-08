@@ -45,14 +45,7 @@ body {
     color: #7f8c8d; /* 浅灰色，弱化视觉比重 */
     font-size: 0.9em; /* 稍微小一点点 */
 }
-/* Logo 靠左对齐 */
-.logo {
-    font-size: 1.2rem;
-    font-weight: bold;
-    color: var(--primary-color);
-    display: flex;
-    align-items: center;
-}
+.logo { flex: 1; font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #1e4fa8; font-weight: 700; }
 
 .header-right {
     display: flex;
@@ -67,29 +60,6 @@ header > div {
     gap: 10px;
 }
 
-nav { flex: 0 0 auto; display: flex; gap: 20px; }
-nav a { font-weight: 600; color: #56637a; transition: color 0.3s ease, transform 0.3s ease; }
-nav a:hover { color: #A02337; }
-.main-nav a {
-    display: inline-block;
-    position: relative;
-    text-decoration: none;
-    font-size: 1rem;
-    padding-bottom: 6px;
-    margin: 0 15px;
-}
-.main-nav a.active {
-    color: #A02337;
-    font-size: 1.05rem;
-}
-.main-nav a:hover {
-    transform: scale(1.1);
-}
-
-.main-nav a:hover::after,
-.main-nav a.active::after {
-    transform: scaleX(1);
-}
 
 /* 通知铃铛与红点 */
 .notification-icon {
@@ -150,6 +120,26 @@ nav a:hover { color: #A02337; }
     align-items: center;
     font-size: 2rem;
     color: #fff;
+
+    /* 新增以下两行 */
+    position: relative;
+    overflow: hidden; /* 防止图片超出圆角边界 */
+}
+
+/* 默认头像表情的样式（保持原样居中即可） */
+.default-avatar {
+    line-height: 1;
+}
+
+/* 自定义图片的样式 */
+.custom-avatar-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* 保证图片等比例缩放铺满，不变形 */
+    z-index: 2; /* 确保图片盖在表情上面 */
 }
 
 .nav-menu {
@@ -163,6 +153,7 @@ nav a:hover { color: #A02337; }
     align-items: center;
     gap: 10px;
 }
+
 
 .nav-item:hover, .nav-item.active {
     background-color: var(--primary-color);

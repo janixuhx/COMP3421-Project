@@ -131,7 +131,7 @@
     visibility: visible;
 }
 
-/* CSS 部分 (几乎可以直接抄 Lab 3) */
+/* CSS 部分 */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -171,7 +171,7 @@
 .tag-handwritten { background-color: #a855f7; } /* 紫色 */
 
 /* =========================================
-   browse.html 高级搜索面板 (Subject Search)
+   高级搜索面板 (Subject Search)
    ========================================= */
 
 .search-title {

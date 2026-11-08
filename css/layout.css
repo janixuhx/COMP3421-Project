@@ -31,13 +31,13 @@ nav a:hover { color: #A02337; }
     display: inline-block;
     position: relative;
     text-decoration: none;
-    font-size: 1rem;
+    font-size: 1.1rem;
     padding-bottom: 6px;
     margin: 0 15px;
 }
 .main-nav a.active {
     color: #A02337;
-    font-size: 1.05rem;
+    transform: scale(1.05)
 }
 .main-nav a::after {
     content: "";

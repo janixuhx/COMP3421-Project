@@ -1,0 +1,71 @@
+/* 统一盒模型，清除默认边距 */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  color: #222;
+  font-size: 1em;
+  line-height: 1.6;
+}
+
+/* 解决图片、视频底部多出缝隙，并自适应宽度 */
+audio, canvas, iframe, img, svg, video {
+  vertical-align: middle;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 重置水平线 */
+hr {
+  display: block; height: 1px; border: 0;
+  border-top: 1px solid #ccc; margin: 1em 0; padding: 0;
+}
+
+/* 选中文字时的背景色 */
+::selection {
+  background: #b3d4fc;
+  text-shadow: none;
+}
+
+/* 彻底隐藏元素，不占位置 (在 JS 切换页面元素时非常有用) */
+.hidden, [hidden] { display: none !important; }
+/* 清除浮动（备用） */
+.clearfix::before, .clearfix::after { content: ""; display: table; }
+.clearfix::after { clear: both; }
+
+
+/* =========================================
+   全局元素默认样式 (Global Elements)
+   ========================================= */
+body {
+  font-family: var(--font-main), sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 基础链接样式：全局链接去下划线，继承父元素颜色 */
+a { text-decoration: none; color: inherit; transition: color 0.2s ease;}
+
+/* 表单元素默认继承字体 (超级重要，否则表单里会变成宋体/默认字体) */
+input, button, textarea, select {
+  font: inherit;
+}
+textarea {resize: vertical;}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+

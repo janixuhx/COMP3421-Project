@@ -178,8 +178,8 @@ function createProductCard(product) {
     tag.textContent = product.condition;
     // 根据状态赋予不同的颜色类名
     let tagClass = "status-tag ";
-    if (product.condition === "Like New") tagClass += "tag-like-new";
-    else if (product.condition === "Handwritten") tagClass += "tag-handwritten";
+    if (product.condition === "Like New") tagClass += "image-tag-like-new";
+    else if (product.condition === "Handwritten") tagClass += "image-tag-handwritten";
     else tagClass += "tag-used";
     tag.className = tagClass;
 

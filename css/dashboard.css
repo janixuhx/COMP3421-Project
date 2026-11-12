@@ -1,6 +1,5 @@
 /* ================= 1. 全局基础样式 ================= */
 :root {
-    --primary-color: #8a1538; /* PolyU 红色 */
     --bg-color: #f4f7f6;
     --sidebar-bg: #2c3e50;
     --text-main: #333;
@@ -18,8 +17,8 @@
     padding: 0;
 }
 body {
-    background-color: var(--bg-color);
-    color: var(--text-main);
+    background-color: var(--color-bg);
+    color: var(--color-text);
     display: flex;
     flex-direction: column;
     height: 100vh;
@@ -227,10 +226,7 @@ h2 {
 }
 
 /* 标签与状态徽章 */
-.tag {
-    position: static !important; /* 👈 强行覆盖 layout.css 的 absolute */
-    top: auto !important;
-    left: auto !important;
+.status-tag {
     display: inline-block;
     padding: 3px 8px;
     border-radius: 4px;
@@ -238,7 +234,7 @@ h2 {
     font-weight: bold;
     margin-right: 5px;
 }
-.tag.used { background-color: #ffeaa7; color: #d63031; }
+.status-tag.used { background-color: #ffeaa7; color: #d63031; }
 .status-badge {
     padding: 5px 10px;
     border-radius: 20px;
@@ -377,9 +373,9 @@ h2 {
 }
 
 /* 标签补充颜色 */
-.tag.new { background: #d5f5e3; color: #1e8449; }
-.tag.handwritten { background: #e8daef; color: #6c3483; }
-.tag.notes { background: #d6eaf8; color: #1f618d; }
+.status-tag.new { background: #d5f5e3; color: #1e8449; }
+.status-tag.handwritten { background: #e8daef; color: #6c3483; }
+.status-tag.notes { background: #d6eaf8; color: #1f618d; }
 
 /* ================= 6. 自定义弹窗 (替代原生 confirm) ================= */
 .custom-modal-overlay {
@@ -429,10 +425,10 @@ h2 {
 
 /* ================= 8. 单独定制 Mark Fulfilled 按钮颜色 ================= */
 .btn-success {
-    background-color: #10b981 !important; /* 清新的绿色 */
+    background-color: #10b981;
     color: white !important;
     border: none;
 }
 .btn-success:hover {
-    background-color: #059669 !important; /* 悬浮时颜色加深 */
+    background-color: #059669;
 }

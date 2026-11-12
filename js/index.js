@@ -50,7 +50,7 @@ function createHomeCard(cardData) {
     // --------------------
 
     const tagSpan = document.createElement("span");
-    tagSpan.className = cardData.condition === "Used" ? "tag used" : "tag";
+    tagSpan.className = cardData.condition === "Used" ? "image-tag used" : "image-tag";
     tagSpan.textContent = cardData.condition;
     imgDiv.append(tagSpan);
 

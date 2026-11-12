@@ -167,8 +167,8 @@
     font-weight: bold;
     color: #fff;
 }
-.tag-like-new { background-color: #22c55e; } /* 绿色 */
-.tag-handwritten { background-color: #a855f7; } /* 紫色 */
+.image-tag-like-new { background-color: #22c55e; } /* 绿色 */
+.image-tag-handwritten { background-color: #a855f7; } /* 紫色 */
 
 /* =========================================
    高级搜索面板 (Subject Search)

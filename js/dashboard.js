@@ -128,7 +128,7 @@ function renderListings() {
           <h4>${escapeHTML(item.title)}</h4>
           <p>Course: ${escapeHTML(item.course || "—")} | Price: ${money(item.price)}</p>
           <div style="margin-top:5px;">
-            <span class="tag ${escapeHTML(item.tag)}">${escapeHTML(tagText)}</span>
+            <span class="status-tag ${escapeHTML(item.tag)}">${escapeHTML(tagText)}</span>
           </div>
         </div>
         <div class="action-buttons">

@@ -50,10 +50,10 @@ hr {
    ========================================= */
 body {
   font-family: var(--font-main), sans-serif;
-  color: var(--text-color);
-  background-color: var(--bg-color);
+  color: var(--color-text);
+  background-color: var(--color-bg);
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased; /* 让字体在 Mac 上更平滑 */
+  -webkit-font-smoothing: antialiased;
 }
 
 /* 基础链接样式：全局链接去下划线，继承父元素颜色 */

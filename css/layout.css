@@ -156,13 +156,13 @@ nav a:hover { color: #A02337; }
     display: block;
 }
 /* 借用 Lab 5 绝对定位把标签钉在图片上 */
-.tag {
+.image-tag {
     position: absolute; top: 10px; left: 10px;
     padding: 4px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
     /* 借用 Lab 3 的 HSL 配色 */
     background: hsl(125, 90%, 80%); color: hsl(125, 100%, 20%);
 }
-.tag.used { background: hsl(35, 90%, 80%); color: hsl(35, 100%, 20%); }
+.image-tag.used { background: hsl(35, 90%, 80%); color: hsl(35, 100%, 20%); }
 
 .card-content { padding: 15px; flex: 1; display: flex; flex-direction: column; }
 .course-code { font-family: monospace; font-size: 0.8rem; color: #77839a; margin-bottom: 5px; }

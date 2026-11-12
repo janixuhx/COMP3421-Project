@@ -1,9 +1,3 @@
-/* 特定页面的特殊装饰：所有页面专属的、不和其他页面共用的特殊样式，用注释分隔开不同页面的特殊装饰 */
-
-
-/* =========================================
-   1. 首页专属 (index.html)
-   ========================================= */
 /* ── 主视觉与搜索区 ── */
 .hero {
     text-align: center;
@@ -29,9 +23,3 @@
     font-weight: 600; cursor: pointer; transition: background 0.3s;
 }
 .search-bar button:hover { background: #163978; }
-
-
-
-
-
-

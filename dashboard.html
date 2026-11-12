@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CampusBookHub - Dashboard</title>
+    <title> test CampusBookHub - Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/dashboard.css">
@@ -27,7 +27,7 @@
     </nav>
     <div class="header-right header">
         <div class="notification-icon" onclick="switchTab('notifications')">
-            🔔 <span class="badge">1</span>
+            🔔 <span class="badge" id="notif-badge">1</span>
         </div>
         <div class="user-profile">
             <span class="user-name">WANG Yanzhen</span>
@@ -47,8 +47,9 @@
             <h3>Zzzz</h3>
             <p style="font-size: 0.8rem; color: #aaa;">这是一条个性签名😆</p>
             <div style="margin-top: 15px; display: flex; gap: 5px; justify-content: center;">
-                <button class="btn btn-primary" style="font-size: 0.7rem;">+ Item</button>
-                <button class="btn btn-outline" style="color: white; font-size: 0.7rem;">+ Wanted</button>
+                <a href="post_item.html" class="btn btn-primary" style="font-size: 0.7rem; text-decoration: none; display: inline-block;">+ Item</a>
+                <button class="btn btn-outline" style="color: white; font-size: 0.7rem;" type="button"
+                        onclick="switchTab('wanted'); document.querySelector('#toggle-wanted-form').click();">+ Wanted</button>
             </div>
         </div>
         <ul class="nav-menu">
@@ -59,73 +60,91 @@
             <li class="nav-item" onclick="switchTab('notifications', this)">🔔 Notifications</li>
         </ul>
     </aside>
+
     <!-- 右侧内容区 -->
     <main class="content-area">
-        <!-- Overview 区块 -->
+
+        <!-- ============ Overview 区块（数字全部来自数据） ============ -->
         <section id="overview" class="content-section active">
             <h2>Dashboard Overview</h2>
             <div class="stats-grid">
                 <div class="stat-card">
-                    <h3>3</h3>
+                    <h3 id="stat-listings">0</h3>
                     <p>Items on Sale</p>
+                    <small id="stat-listings-note" class="stat-note">—</small>
                 </div>
                 <div class="stat-card">
-                    <h3>1</h3>
+                    <h3 id="stat-wanted">0</h3>
                     <p>Active Wanted</p>
+                    <small id="stat-wanted-note" class="stat-note">—</small>
                 </div>
                 <div class="stat-card">
-                    <h3>2</h3>
+                    <h3 id="stat-orders">0</h3>
                     <p>Pending Orders</p>
+                    <small id="stat-orders-note" class="stat-note">—</small>
                 </div>
             </div>
-            <p style="color: var(--text-light);">Welcome back! Here is what is happening with your account today.</p>
+            <p style="color: var(--text-light);">
+                Welcome back! These numbers come straight from your listings, wanted posts and orders —
+                they update the moment you add, edit or finish something.
+            </p>
         </section>
 
-        <!-- My Listings 区块 -->
+        <!-- ============ My Listings ============ -->
         <section id="listings" class="content-section">
-            <h2>My Listings (Textbooks & Notes)</h2>
-            <!-- 给容器加个 ID -->
-            <div id="listings-container">
+            <div class="section-head">
+                <h2>My Listings (Textbooks &amp; Notes)</h2>
+                <!-- 改为跳转链接 -->
+                <a href="post_item.html" class="btn btn-primary">+ New Listing</a>
             </div>
-        </section>
-        <!-- 3. My Orders 区块 (工作流) -->
-        <section id="orders" class="content-section">
-            <h2>My Orders</h2>
 
-            <!-- 作为卖家卖出的单子 -->
-            <div class="list-item">
-                <div class="list-info">
-                    <h4>Selling: Linear Algebra Textbook</h4>
-                    <p>Buyer: Zhang Shuyuan</p>
-                    <p>Meetup: Library, 2:00 PM</p>
-                </div>
-                <div style="text-align: right;">
-                    <span class="status-badge status-pending-meetup">Pending Meetup</span>
-                    <div style="margin-top: 10px;">
-                        <button class="btn btn-danger" style="font-size: 0.8rem;">Cancel Order</button>
-                    </div>
-                </div>
-            </div>
-            <!-- 作为买家买入的单子 -->
-            <div class="list-item">
-                <div class="list-info">
-                    <h4>Buying: Physics Notes</h4>
-                    <p>Seller: Li Ming</p>
-                    <p>Price: $60</p>
-                </div>
-                <div style="text-align: right;">
-                    <span class="status-badge status-pending-payment">Pending Payment</span>
-                    <div style="margin-top: 10px;">
-                        <button class="btn btn-primary" style="font-size: 0.8rem;">Pay Now</button>
-                    </div>
-                </div>
-            </div>
+            <!-- 删除了原本的 listing-add-form 表单 -->
+
+            <div id="listings-container"></div>
         </section>
-        <!-- Notifications 区块 (双向匹配) -->
+
+        <!-- ============ My Wanted ============ -->
+        <section id="wanted" class="content-section">
+            <div class="section-head">
+                <h2>My Wanted Posts</h2>
+                <button class="btn btn-primary" id="toggle-wanted-form" type="button">+ New Wanted</button>
+            </div>
+
+            <form class="add-form" id="wanted-add-form" hidden>
+                <label class="edit-field"><span>Looking For</span>
+                    <input name="title" type="text" required placeholder="e.g. COMP2411 Lecture Notes">
+                </label>
+                <label class="edit-field"><span>Course</span>
+                    <input name="course" type="text" placeholder="COMP2411">
+                </label>
+                <label class="edit-field"><span>Budget ($)</span>
+                    <input name="budget" type="number" min="0" value="50">
+                </label>
+                <label class="edit-field"><span>Note</span>
+                    <input name="note" type="text" placeholder="e.g. before the midterm">
+                </label>
+                <div class="form-actions" style="display: flex; gap: 8px; width: 100%; justify-content: flex-end; margin-top: 10px;">
+                    <button class="btn btn-outline" type="button" id="cancel-wanted-form">Cancel</button>
+                    <button class="btn btn-primary" type="submit">Post Wanted</button>
+                </div>
+            </form>
+
+            <div id="wanted-container"></div>
+        </section>
+
+        <!-- ============ My Orders ============ -->
+        <section id="orders" class="content-section">
+            <div class="section-head">
+                <h2>My Orders</h2>
+            </div>
+            <div id="orders-container"></div>
+        </section>
+
+
+        <!-- ============ Notifications ============ -->
         <section id="notifications" class="content-section">
             <h2>Notifications</h2>
 
-            <!-- 匹配成功通知 -->
             <div class="list-item" style="border-left: 5px solid var(--primary-color); background-color: #fff0f5;">
                 <div class="list-info">
                     <h4>🎉 Match Found!</h4>
@@ -133,7 +152,7 @@
                     <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">2 minutes ago</p>
                 </div>
             </div>
-            <!-- 普通通知 -->
+
             <div class="list-item">
                 <div class="list-info">
                     <h4>Order Update</h4>
@@ -144,6 +163,16 @@
         </section>
 
     </main>
+</div>
+<!-- 自定义确认弹窗 -->
+<div class="custom-modal-overlay" id="custom-modal">
+    <div class="custom-modal-content">
+        <p id="custom-modal-message">Are you sure?</p>
+        <div class="custom-modal-actions">
+            <button class="btn btn-outline" id="modal-cancel-btn" type="button">Cancel</button>
+            <button class="btn btn-danger" id="modal-confirm-btn" type="button">Confirm</button>
+        </div>
+    </div>
 </div>
 
 <script src="js/main.js" defer></script>

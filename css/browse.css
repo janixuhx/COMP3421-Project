@@ -323,4 +323,25 @@
     background-color: #A02337; /* Hover 时变成深红色 */
 }
 
+/* =========================================
+   修复商品卡片底部（价格与卖家）的间距
+   ========================================= */
+.card-footer {
+    display: flex;
+    justify-content: space-between; /* 关键：让价格和卖家分居左右两端 */
+    align-items: center; /* 垂直居中对齐 */
+    margin-top: 10px; /* 和上方标题拉开一点距离 */
+}
 
+.card-footer .price {
+    font-weight: 700;
+    color: #153a7a; /* 保持你 layout.css 里的深蓝色 */
+}
+
+.card-footer .seller {
+    display: flex;
+    align-items: center;
+    gap: 5px; /* 关键：给用户图标和名字之间加一点空隙 */
+    font-size: 0.85rem;
+    color: #64748b;
+}

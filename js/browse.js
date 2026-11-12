@@ -1,6 +1,4 @@
-// ==========================================
 // 1. 搜索模式 Tab 切换逻辑
-// ==========================================
 const modeTabs = document.querySelectorAll('.mode-tab');
 const textbookFields = document.getElementById('textbook-fields');
 const noteFields = document.getElementById('note-fields');
@@ -26,9 +24,7 @@ modeTabs.forEach(tab => {
     });
 });
 
-// ==========================================
-// 2. 通用多选框组件初始化函数 (无需改动)
-// ==========================================
+// 2. 通用多选框组件初始化函数
 function initMultiSelect(containerId) {
     const root = document.getElementById(containerId);
     if (!root) return;
@@ -82,9 +78,7 @@ function initMultiSelect(containerId) {
 initMultiSelect('condition-select');
 initMultiSelect('format-select');
 
-// ==========================================
 // 3. 表单提交逻辑
-// ==========================================
 document.getElementById('searchForm').addEventListener('submit', function(e) {
     e.preventDefault();
 
@@ -137,3 +131,100 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
+// Browse Page - 动态渲染商品列表
+
+// 1. 定义浏览页商品数据蓝图
+class Product {
+    constructor(category, imageUrl, condition, courseCode, title, price, sellerName) {
+        this.category = category;     // "textbook" 或 "notes"
+        this.imageUrl = imageUrl;
+        this.condition = condition;   // "Like New", "Handwritten", "Used"
+        this.courseCode = courseCode;
+        this.title = title;
+        this.price = price;
+        this.sellerName = sellerName;
+    }
+}
+
+// 2. 模拟数据库里的商品数据
+const products = [
+    new Product("textbook", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80", "Like New", "COMP2411", "Database Systems (8th Edition)", 250, "John D."),
+    new Product("notes", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80", "Handwritten", "MATH1013", "Calculus Complete Summary Notes", 50, "Sarah W."),
+    new Product("textbook", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80", "Used", "PHYS1001", "University Physics with Modern Physics", 120, "Mike T."),
+    new Product("textbook", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80", "Like New", "COMP2411", "Database Systems (8th Edition)", 250, "John D."),
+    new Product("notes", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80", "Handwritten", "MATH1013", "Calculus Complete Summary Notes", 50, "Sarah W."),
+    new Product("textbook", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80", "Used", "PHYS1001", "University Physics with Modern Physics", 120, "Mike T."),
+    new Product("textbook", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80", "Like New", "COMP2411", "Database Systems (8th Edition)", 250, "John D."),
+    new Product("notes", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80", "Handwritten", "MATH1013", "Calculus Complete Summary Notes", 50, "Sarah W."),
+    new Product("textbook", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80", "Used", "PHYS1001", "University Physics with Modern Physics", 120, "Mike T.")
+];
+
+// 3. 生成单张商品卡片
+function createProductCard(product) {
+    const article = document.createElement("article");
+    article.className = "product-card";
+    article.dataset.category = product.category; // 用于以后做筛选
+
+    // 图片区域 + 状态标签
+    const imgWrapper = document.createElement("div");
+    imgWrapper.className = "card-image-wrapper";
+
+    const img = document.createElement("img");
+    img.src = product.imageUrl;
+    img.alt = product.title;
+
+    const tag = document.createElement("span");
+    tag.textContent = product.condition;
+    // 根据状态赋予不同的颜色类名
+    let tagClass = "status-tag ";
+    if (product.condition === "Like New") tagClass += "tag-like-new";
+    else if (product.condition === "Handwritten") tagClass += "tag-handwritten";
+    else tagClass += "tag-used";
+    tag.className = tagClass;
+
+    imgWrapper.append(img, tag);
+
+    // 内容区域
+    const content = document.createElement("div");
+    content.className = "card-content";
+
+    const course = document.createElement("span");
+    course.className = "course-code";
+    course.textContent = product.courseCode;
+
+    const title = document.createElement("h3");
+    title.className = "card-title";
+    title.textContent = product.title;
+
+    // 底部：价格和卖家
+    const footer = document.createElement("div");
+    footer.className = "card-footer";
+
+    const price = document.createElement("span");
+    price.className = "price";
+    price.textContent = `$${product.price}`;
+
+    const seller = document.createElement("span");
+    seller.className = "seller";
+    seller.innerHTML = `<i class="fas fa-user"></i> ${product.sellerName}`;
+
+    footer.append(price, seller);
+    content.append(course, title, footer);
+
+    article.append(imgWrapper, content);
+    return article;
+}
+
+// 4. 渲染商品网格
+function renderProducts() {
+    const grid = document.querySelector("#browse-product-grid");
+    if (!grid) return;
+    grid.innerHTML = "";
+    products.forEach(item => {
+        grid.append(createProductCard(item));
+    });
+}
+
+// 5. 执行渲染
+renderProducts();

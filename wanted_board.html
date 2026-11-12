@@ -2,9 +2,57 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>CampusBookHub - Wanted Board</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
+
+    <!-- 引入你现有的全局样式 -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <!-- 引入此页面专属样式 -->
+    <link rel="stylesheet" href="css/wanted_board.css">
+
+    <meta name="description" content="Browse wanted requests for second-hand textbooks and study notes from PolyU students.">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
-    <script src="js/main.js" defer></script>
+
+<!-- 导航栏 (保持与全局一致) -->
+<header>
+    <a href="index.html" class="logo">
+        <i class="fas fa-book-open" aria-hidden="true"></i>
+        <span>CampusBookHub</span>
+    </a>
+    <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="wanted_board.html" class="active">Wanted Board</a>
+        <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div>
+        <a href="login.html" class="btn-login"><span>Return to Login</span></a>
+    </div>
+</header>
+
+<!-- 页面主体 -->
+<main class="container">
+    <div class="board-header">
+        <h1 class="section-title" style="font-family: 'Playfair Display', serif;">
+            <i class="fas fa-bullhorn" style="color: #A02337; font-size: 1.5rem; margin-right: 10px;"></i>
+            Campus Wanted Board
+        </h1>
+        <p style="color: #56637a; margin-bottom: 30px;">Looking for a specific textbook or notes? Find someone who has it, or post your own request in the Dashboard.</p>
+    </div>
+
+    <!-- 求购卡片网格 -->
+    <div class="wanted-grid" id="wanted-grid">
+        <!-- 卡片将由 JS 动态渲染 -->
+    </div>
+</main>
+
+<!-- 脚本引入 -->
+<script src="js/main.js" defer></script>
+<script src="js/wanted_board.js" defer></script>
 </body>
 </html>

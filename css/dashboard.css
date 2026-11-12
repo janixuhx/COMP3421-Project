@@ -25,8 +25,8 @@ body {
     height: 100vh;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
-/* ================= 2. 顶部导航栏 ================= */
 
+/* ================= 2. 顶部导航栏 ================= */
 .user-profile {
     font-family: 'Inter', sans-serif; /* 保持你引入的无衬线体 */
     display: flex;
@@ -52,14 +52,12 @@ body {
     align-items: center;
     gap: 20px;
 }
-.logo { flex: 1; font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #1e4fa8; font-weight: 700; }
 header > div {
     flex: 1;
     display: flex;
     justify-content: flex-end;
     gap: 10px;
 }
-
 
 /* 通知铃铛与红点 */
 .notification-icon {
@@ -86,6 +84,7 @@ header > div {
 
     border-radius: 50%; /* 现在宽高相等，就是完美的正圆了 */
 }
+
 /* ================= 3. 主体布局 (侧边栏 + 内容区) ================= */
 .main-container {
     display: flex;
@@ -120,8 +119,6 @@ header > div {
     align-items: center;
     font-size: 2rem;
     color: #fff;
-
-    /* 新增以下两行 */
     position: relative;
     overflow: hidden; /* 防止图片超出圆角边界 */
 }
@@ -154,7 +151,6 @@ header > div {
     gap: 10px;
 }
 
-
 .nav-item:hover, .nav-item.active {
     background-color: var(--primary-color);
 }
@@ -178,6 +174,7 @@ header > div {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
 /* ================= 4. 内部组件样式 (卡片/按钮/标签) ================= */
 h2 {
     margin-bottom: 20px;
@@ -231,6 +228,9 @@ h2 {
 
 /* 标签与状态徽章 */
 .tag {
+    position: static !important; /* 👈 强行覆盖 layout.css 的 absolute */
+    top: auto !important;
+    left: auto !important;
     display: inline-block;
     padding: 3px 8px;
     border-radius: 4px;
@@ -267,3 +267,172 @@ h2 {
 
 .action-buttons { display: flex; gap: 10px; }
 
+
+/* ================= 5. 仪表盘交互组件样式 (动态渲染与编辑) ================= */
+
+/* 区块标题与按钮的布局 */
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+.section-head h2 {
+    margin-bottom: 0;
+}
+/* 修复截图中的问题：确保换行或同排时，按钮都有足够的间距 */
+.section-head .btn {
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+/* 添加表单 (New Listing / New Wanted) */
+.add-form {
+    background: var(--card-bg);
+    border: 1px dashed var(--border-color);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+}
+.add-form[hidden] {
+    display: none;
+}
+
+/* 表单字段 (Add / Inline Edit 通用) */
+.edit-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.82rem;
+    color: var(--text-light);
+    flex: 1 1 160px;
+}
+.edit-field input,
+.edit-field select {
+    padding: 8px 10px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font: inherit;
+    color: var(--text-main);
+    background: #fff;
+}
+.edit-field input:focus,
+.edit-field select:focus {
+    outline: 2px solid var(--primary-color);
+    outline-offset: 1px;
+    border-color: var(--primary-color);
+}
+
+/* 行内编辑表单 (Inline Edit) */
+.inline-edit {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    flex: 1;
+}
+.inline-edit input,
+.inline-edit select {
+    padding: 7px 9px;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font: inherit;
+    color: var(--text-main);
+    flex: 1 1 150px;
+    min-width: 0;
+}
+.inline-edit .form-actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* 概览卡片下方的小字 */
+.stat-note {
+    color: var(--text-light);
+    font-size: 0.78rem;
+}
+
+/* ================= 7. 订单/求购右侧操作区域 (匹配原版大小) ================= */
+.order-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+}
+.order-actions .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 10px; /* 完美还原原版的 margin-top: 10px */
+}
+.order-actions .btn {
+    font-size: 0.8rem; /* 完美还原原版的字体大小 */
+    padding: 6px 12px; /* 配合小字体微调内边距，避免按钮看起来太臃肿 */
+}
+
+/* 标签补充颜色 */
+.tag.new { background: #d5f5e3; color: #1e8449; }
+.tag.handwritten { background: #e8daef; color: #6c3483; }
+.tag.notes { background: #d6eaf8; color: #1f618d; }
+
+/* ================= 6. 自定义弹窗 (替代原生 confirm) ================= */
+.custom-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.custom-modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+.custom-modal-content {
+    background: var(--card-bg);
+    padding: 24px;
+    border-radius: 10px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transform: translateY(15px);
+    transition: transform 0.2s ease;
+    text-align: center;
+}
+.custom-modal-overlay.active .custom-modal-content {
+    transform: translateY(0);
+}
+.custom-modal-content p {
+    font-size: 1.1rem;
+    color: var(--text-main);
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+.custom-modal-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+/* ================= 8. 单独定制 Mark Fulfilled 按钮颜色 ================= */
+.btn-success {
+    background-color: #10b981 !important; /* 清新的绿色 */
+    color: white !important;
+    border: none;
+}
+.btn-success:hover {
+    background-color: #059669 !important; /* 悬浮时颜色加深 */
+}

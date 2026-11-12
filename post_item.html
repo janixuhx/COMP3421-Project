@@ -2,9 +2,159 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Title</title>
+    <title>CampusBookHub - Post an Item</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 针对发布页面的专属布局样式 */
+        .post-page-container {
+            max-width: 700px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        .post-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid var(--border-color);
+        }
+        .post-card h2 {
+            margin-bottom: 20px;
+            color: var(--sidebar-bg);
+        }
+        .post-form-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .post-form-grid .edit-field {
+            font-size: 0.95rem;
+        }
+        .post-form-grid input,
+        .post-form-grid select,
+        .post-form-grid textarea {
+            padding: 12px;
+            font-size: 1rem;
+            border-radius: 8px;
+        }
+        .post-form-grid textarea {
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+        .post-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 10px;
+        }
+    </style>
 </head>
 <body>
-    <script src="js/main.js" defer></script>
+<!-- 导航栏 -->
+<header>
+    <a href="home.html" class="logo">
+        <i class="fas fa-book-open" aria-hidden="true"></i>
+        <span>CampusBookHub</span>
+    </a>
+    <nav class="main-nav">
+        <a href="index.html">Home</a>
+        <a href="wanted_board.html">Wanted Board</a>
+        <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div class="header-right header">
+        <div class="notification-icon" onclick="window.location.href='dashboard.html'">
+            🔔 <span class="badge">1</span>
+        </div>
+        <div class="user-profile">
+            <span class="user-name">WANG Yanzhen</span>
+            <span class="user-id">(24130117D)</span>
+        </div>
+    </div>
+</header>
+
+<!-- 主体内容 -->
+<div class="post-page-container">
+    <div class="post-card">
+        <h2>Post a New Item</h2>
+        <p style="color: var(--text-light); margin-bottom: 25px; font-size: 0.9rem;">
+            Fill in the details below to list your textbook or notes on the board.
+        </p>
+
+        <form class="post-form-grid" id="post-item-form">
+            <label class="edit-field">
+                <span>Title / Book Name *</span>
+                <input name="title" type="text" required placeholder="e.g. Calculus: Early Transcendentals">
+            </label>
+
+            <div style="display: flex; gap: 20px;">
+                <label class="edit-field" style="flex: 1;">
+                    <span>Course Code</span>
+                    <input name="course" type="text" placeholder="e.g. AMA1110">
+                </label>
+                <label class="edit-field" style="flex: 1;">
+                    <span>Price ($) *</span>
+                    <input name="price" type="number" min="0" step="0.01" required placeholder="e.g. 150">
+                </label>
+            </div>
+
+            <label class="edit-field">
+                <span>Condition / Tag</span>
+                <select name="tag">
+                    <option value="used">Used - Good Condition</option>
+                    <option value="new">Brand New</option>
+                    <option value="handwritten">Handwritten Notes</option>
+                    <option value="notes">Printed Notes</option>
+                </select>
+            </label>
+
+            <label class="edit-field">
+                <span>Description</span>
+                <textarea name="description" placeholder="Add details like edition, highlight marks, or meetup preference..."></textarea>
+            </label>
+
+            <div class="post-actions">
+                <a href="dashboard.html" class="btn btn-outline" style="text-decoration: none;">Cancel</a>
+                <button type="submit" class="btn btn-primary">Publish Item</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById("post-item-form").addEventListener("submit", function(e) {
+        e.preventDefault();
+
+        // 1. 获取表单数据
+        const formData = new FormData(this);
+        const newItem = {
+            id: Date.now(), // 使用时间戳作为唯一 ID
+            title: formData.get("title").trim(),
+            course: formData.get("course").trim() || "—",
+            price: Number(formData.get("price")) || 0,
+            tag: formData.get("tag"),
+            description: formData.get("description").trim()
+        };
+
+        // 2. 存入 localStorage (以便在 dashboard.html 中读取)
+        // 先读取现有的临时发布数据，如果没有则初始化为空数组
+        let tempListings = JSON.parse(localStorage.getItem("tempListings")) || [];
+        tempListings.push(newItem);
+        localStorage.setItem("tempListings", JSON.stringify(tempListings));
+
+        // 3. 提示并跳转回仪表盘
+        alert("Item posted successfully!");
+        window.location.href = "dashboard.html";
+    });
+</script>
 </body>
 </html>

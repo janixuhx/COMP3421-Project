@@ -1,0 +1,129 @@
+/* =========================================
+   Wanted Board 专属页面样式
+   ========================================= */
+
+/* 页面顶部的标题区 */
+.board-header {
+    margin-top: 40px;
+    margin-bottom: 20px;
+}
+
+/* 网格布局 (类似 browse.css 的 product-grid) */
+.wanted-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 60px;
+}
+
+/* 求购卡片 */
+.wanted-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+}
+
+.wanted-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.08);
+}
+
+/* 卡片顶部的课程代码和状态标签 */
+.wanted-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.wanted-course {
+    font-family: monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #1e4fa8;
+    background: #e0e7ff;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.wanted-time {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+/* 求购标题 */
+.wanted-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #2b3440;
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+/* 求购备注/描述 */
+.wanted-note {
+    font-size: 0.9rem;
+    color: #64748b;
+    margin-bottom: 16px;
+    flex: 1; /* 撑开高度，让底部对齐 */
+    line-height: 1.5;
+}
+
+/* 卡片底部：预算和发布者 */
+.wanted-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-top: 1px dashed #e2e8f0;
+    padding-top: 12px;
+    margin-top: auto;
+}
+
+.wanted-budget {
+    display: flex;
+    flex-direction: column;
+}
+
+.wanted-budget span {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.wanted-budget strong {
+    font-size: 1.25rem;
+    color: #A02337; /* 使用你主题中的深红色强调预算 */
+}
+
+/* 发布者信息 */
+.wanted-poster {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.wanted-poster i {
+    color: #1e4fa8;
+}
+
+/* 针对求购类型的标签 (例如: 纸质版/电子版/不限) */
+.wanted-tag {
+    position: absolute;
+    top: 0;
+    right: 0;
+    background: #A02337;
+    color: white;
+    font-size: 0.7rem;
+    padding: 4px 12px;
+    border-bottom-left-radius: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}

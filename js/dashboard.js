@@ -1,129 +1,499 @@
-// Tab 切换核心逻辑
+// ── 0 · 小工具 ────────────────────────────────────────────────
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+}
+
+function money(n) {
+    return "$" + Number(n || 0).toLocaleString();
+}
+
+// 自定义确认弹窗 (替代原生 confirm)
+let confirmCallback = null;
+function showConfirm(message, onConfirm) {
+    const overlay = document.getElementById("custom-modal");
+    document.getElementById("custom-modal-message").textContent = message;
+    overlay.classList.add("active");
+    confirmCallback = onConfirm;
+}
+
+document.getElementById("modal-cancel-btn").addEventListener("click", function () {
+    document.getElementById("custom-modal").classList.remove("active");
+    confirmCallback = null;
+});
+
+document.getElementById("modal-confirm-btn").addEventListener("click", function () {
+    document.getElementById("custom-modal").classList.remove("active");
+    if (typeof confirmCallback === "function") confirmCallback();
+    confirmCallback = null;
+});
+
+// ── 1 · Tab 切换 ──────────────────────────────────────────────
 function switchTab(tabId, element) {
-    // 1. 隐藏所有的内容区块
-    const sections = document.querySelectorAll('.content-section');
-    sections.forEach(section => {
-        section.classList.remove('active');
+    document.querySelectorAll(".content-section").forEach(function (section) {
+        section.classList.toggle("active", section.id === tabId);
     });
 
-    // 2. 显示当前点击的目标区块
-    const targetSection = document.getElementById(tabId);
-    if (targetSection) {
-        targetSection.classList.add('active');
-    }
-
-    // 3. 处理侧边栏菜单的高亮 (Active 状态)
-    // 如果是从右上角铃铛点击进来的，找不到 element，我们通过 id 去找对应的菜单项
-    const navItems = document.querySelectorAll('.nav-item');
-
-    if (element) {
-        // 如果直接点击了菜单项
-        navItems.forEach(item => item.classList.remove('active'));
-        element.classList.add('active');
-    } else {
-        // 如果是通过 JS 代码或者顶部铃铛触发的，根据 tabId 匹配菜单项
-        navItems.forEach(item => {
-            item.classList.remove('active');
-            // 简单匹配一下 onclick 里的字符串
-            if(item.getAttribute('onclick').includes(tabId)) {
-                item.classList.add('active');
-            }
-        });
-    }
+    document.querySelectorAll(".nav-item").forEach(function (item) {
+        item.classList.remove("active");
+        if (element) {
+            if (item === element) item.classList.add("active");
+        } else {
+            const handler = item.getAttribute("onclick") || "";
+            if (handler.indexOf(tabId) !== -1) item.classList.add("active");
+        }
+    });
 }
-// ── My Listings 交互逻辑 ──────────────────────────────────────
 
-// 1. 定义数据源（类似 Lab 8 的 tasks 数组）
-let listingsData = [
-    {
-        id: 1, // 给每一项一个唯一 ID，方便后续查找
-        title: "Calculus: Early Transcendentals (8th Edition)",
-        course: "AMA1110",
-        price: 150,
-        tagClass: "used",
-        tagText: "Used"
-    },
-    {
-        id: 2,
-        title: "COMP2411 Lecture Notes (Handwritten)",
-        course: "COMP2411",
-        price: 80,
-        tagClass: "handwritten",
-        tagText: "Handwritten"
-    }
+// ── 2 · 数据源 ────────────────────────────────────────────────
+const TAG_LABELS = { used: "Used", new: "New", handwritten: "Handwritten", notes: "Printed Notes" };
+
+const ORDER_STATUS = {
+    "pending-payment": { label: "Pending Payment", className: "status-pending-payment" },
+    "pending-meetup":  { label: "Pending Meetup",  className: "status-pending-meetup" },
+    "completed":       { label: "Completed",       className: "status-completed" },
+    "cancelled":       { label: "Cancelled",       className: "status-completed" }
+};
+
+let baseListings = [
+    { id: 1, title: "Calculus: Early Transcendentals (8th Edition)", course: "AMA1110", price: 150, tag: "used" },
+    { id: 2, title: "COMP2411 Lecture Notes (Handwritten)", course: "COMP2411", price: 80, tag: "handwritten" }
 ];
 
-// 2. 渲染列表的函数
+// 从 localStorage 中读取刚才在 post_item.html 发布的数据
+let tempListings = JSON.parse(localStorage.getItem("tempListings")) || [];
+
+// 合并数据：基础数据 + 用户新发布的
+let listingsData = [...baseListings, ...tempListings];
+
+let wantedData = [
+    { id: 1, title: "COMP2411 Lecture Notes", course: "COMP2411", budget: 80,
+        note: "before the midterm", status: "active" }
+];
+
+let ordersData = [
+    { id: 1, role: "selling", title: "Linear Algebra Textbook", party: "Zhang Shuyuan",
+        detail: "Meetup: Library, 2:00 PM", status: "pending-meetup" },
+    { id: 2, role: "buying", title: "Physics Notes", party: "Li Ming",
+        detail: "Price: $60", status: "pending-payment" }
+];
+
+let nextWantedId = 2;
+let editingListingId = null;
+let editingWantedId = null;
+let editingOrderId = null;
+
+// ── 3 · 渲染函数 ──────────────────────────────────────────────
+
+// —— My Listings ——
+function listingEditForm(item) {
+    return `
+    <form class="inline-edit" data-edit-type="listing" data-id="${item.id}">
+      <input name="title" type="text" required value="${escapeHTML(item.title)}" aria-label="Title">
+      <input name="course" type="text" value="${escapeHTML(item.course || "")}" placeholder="Course" aria-label="Course">
+      <input name="price" type="number" min="0" value="${Number(item.price) || 0}" aria-label="Price">
+      <select name="tag" aria-label="Tag">
+        ${Object.keys(TAG_LABELS).map(function (key) {
+        return `<option value="${key}" ${key === item.tag ? "selected" : ""}>${TAG_LABELS[key]}</option>`;
+    }).join("")}
+      </select>
+      <span class="form-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
+      </span>
+    </form>`;
+}
+
 function renderListings() {
-    const container = document.getElementById('listings-container');
-    if (!container) return;
+    const container = document.getElementById("listings-container");
+    container.innerHTML = "";
 
-    // 清空当前容器
-    container.innerHTML = '';
-
-    // 如果没有数据，显示提示
     if (listingsData.length === 0) {
-        container.innerHTML = '<p style="color: #777;">You have no active listings.</p>';
+        container.innerHTML = '<p style="color:#777;">You have no active listings.</p>';
         return;
     }
 
-    // 遍历数据，生成 DOM（完全复刻你之前的 HTML 结构）
-    listingsData.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.dataset.id = item.id; // 将 ID 绑定到 DOM 上，非常关键！
+    listingsData.forEach(function (item) {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.dataset.id = item.id;
 
-        div.innerHTML = `
-            <div class="list-info">
-                <h4>${item.title}</h4>
-                <p>Course: ${item.course} | Price: $${item.price}</p>
-                <div style="margin-top: 5px;">
-                    <span class="tag ${item.tagClass}">${item.tagText}</span>
-                </div>
-            </div>
-            <div class="action-buttons">
-                <button class="btn btn-outline btn-edit">Edit</button>
-                <button class="btn btn-danger btn-delete">Delete</button>
-            </div>
-        `;
+        if (item.id === editingListingId) {
+            div.innerHTML = listingEditForm(item);
+        } else {
+            const tagText = TAG_LABELS[item.tag] || item.tag;
+            div.innerHTML = `
+        <div class="list-info">
+          <h4>${escapeHTML(item.title)}</h4>
+          <p>Course: ${escapeHTML(item.course || "—")} | Price: ${money(item.price)}</p>
+          <div style="margin-top:5px;">
+            <span class="tag ${escapeHTML(item.tag)}">${escapeHTML(tagText)}</span>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-outline btn-edit" type="button">Edit</button>
+          <button class="btn btn-danger btn-delete" type="button">Delete</button>
+        </div>`;
+        }
         container.appendChild(div);
     });
 }
 
-// 3. 事件委托：处理删除和编辑 (类似 Lab 8 的 handleDelete)
-document.getElementById('listings-container').addEventListener('click', function(e) {
-    // 找到被点击的按钮所在的列表项
-    const row = e.target.closest('.list-item');
-    if (!row) return;
+// —— My Wanted ——
+function wantedEditForm(item) {
+    return `
+    <form class="inline-edit" data-edit-type="wanted" data-id="${item.id}">
+      <input name="title" type="text" required value="${escapeHTML(item.title)}" aria-label="Looking for">
+      <input name="course" type="text" value="${escapeHTML(item.course || "")}" placeholder="Course" aria-label="Course">
+      <input name="budget" type="number" min="0" value="${Number(item.budget) || 0}" aria-label="Budget">
+      <input name="note" type="text" value="${escapeHTML(item.note || "")}" placeholder="Note" aria-label="Note">
+      <span class="form-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
+      </span>
+    </form>`;
+}
 
-    // 从 dataset 中取出唯一 ID
-    const id = parseInt(row.dataset.id);
-    // 在数组中找到对应的数据索引
-    const index = listingsData.findIndex(item => item.id === id);
+function renderWanted() {
+    const container = document.getElementById("wanted-container");
+    container.innerHTML = "";
 
-    // 如果点击了删除按钮
-    if (e.target.matches('.btn-delete')) {
-        if (confirm("Are you sure you want to delete this listing?")) {
-            // 1. 从数组中删除数据
-            listingsData.splice(index, 1);
-            // 2. 重新渲染（或者像 Lab 8 一样直接 row.remove()，但重新渲染更简单粗暴不出错）
-            renderListings();
-        }
+    if (wantedData.length === 0) {
+        container.innerHTML = '<p style="color:#777;">You have no wanted posts.</p>';
+        return;
     }
 
-    // 如果点击了编辑按钮
-    if (e.target.matches('.btn-edit')) {
-        // 简单的编辑逻辑：使用 prompt 弹窗让用户修改标题
-        const newTitle = prompt("Edit the textbook title:", listingsData[index].title);
-        if (newTitle && newTitle.trim() !== "") {
-            // 1. 更新数组中的数据
-            listingsData[index].title = newTitle.trim();
-            // 2. 重新渲染
-            renderListings();
+    wantedData.forEach(function (item) {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.dataset.id = item.id;
+
+        if (item.id === editingWantedId) {
+            div.innerHTML = wantedEditForm(item);
+        } else {
+            const isActive = item.status === "active";
+            div.innerHTML = `
+        <div class="list-info">
+          <h4>${escapeHTML(item.title)}</h4>
+          <p>Course: ${escapeHTML(item.course || "—")} | Budget: ${money(item.budget)}</p>
+          <p>${escapeHTML(item.note || "No note")}</p>
+        </div>
+        <div class="order-actions">
+          <span class="status-badge ${isActive ? "status-match" : "status-completed"}">
+            ${isActive ? "Active" : "Fulfilled"}
+          </span>
+          <div class="action-buttons">
+            <button class="btn btn-outline btn-edit" type="button">Edit</button>
+            <button class="btn btn-toggle-status ${isActive ? "btn-success" : "btn-outline"}" type="button">
+  ${isActive ? "Mark Fulfilled" : "Reopen"}
+</button>
+            <button class="btn btn-danger btn-delete" type="button">Delete</button>
+          </div>
+        </div>`;
         }
+        container.appendChild(div);
+    });
+}
+
+// —— My Orders ——
+function orderEditForm(order) {
+    return `
+    <form class="inline-edit" data-edit-type="order" data-id="${order.id}">
+      <select name="role" aria-label="Role">
+        <option value="selling" ${order.role === "selling" ? "selected" : ""}>Selling</option>
+        <option value="buying"  ${order.role === "buying"  ? "selected" : ""}>Buying</option>
+      </select>
+      <input name="title"  type="text" required value="${escapeHTML(order.title)}"  aria-label="Title">
+      <input name="party"  type="text" value="${escapeHTML(order.party)}"  aria-label="Buyer or seller">
+      <input name="detail" type="text" value="${escapeHTML(order.detail)}" aria-label="Meetup or price">
+      <select name="status" aria-label="Status">
+        ${Object.keys(ORDER_STATUS).map(function (key) {
+        return `<option value="${key}" ${key === order.status ? "selected" : ""}>${ORDER_STATUS[key].label}</option>`;
+    }).join("")}
+      </select>
+      <span class="form-actions">
+        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
+      </span>
+    </form>`;
+}
+
+function renderOrders() {
+    const container = document.getElementById("orders-container");
+    container.innerHTML = "";
+
+    if (ordersData.length === 0) {
+        container.innerHTML = '<p style="color:#777;">You have no orders.</p>';
+        return;
+    }
+
+    ordersData.forEach(function (order) {
+        const div = document.createElement("div");
+        div.className = "list-item";
+        div.dataset.id = order.id;
+
+        if (order.id === editingOrderId) {
+            div.innerHTML = orderEditForm(order);
+        } else {
+            const status = ORDER_STATUS[order.status] || ORDER_STATUS["pending-payment"];
+            const roleLabel = order.role === "selling" ? "Selling" : "Buying";
+            const partyLabel = order.role === "selling" ? "Buyer" : "Seller";
+
+            let actionButtons = "";
+            if (order.status === "pending-payment") {
+                actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="pay">Pay Now</button>';
+            }
+            if (order.status === "pending-meetup") {
+                actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="complete">Mark Completed</button>';
+            }
+            if (order.status !== "completed" && order.status !== "cancelled") {
+                actionButtons += '<button class="btn btn-danger btn-action" type="button" data-action="cancel-order">Cancel Order</button>';
+            }
+            actionButtons += '<button class="btn btn-outline btn-action" type="button" data-action="edit-order">Edit</button>';
+
+            div.innerHTML = `
+        <div class="list-info">
+          <h4>${roleLabel}: ${escapeHTML(order.title)}</h4>
+          <p>${partyLabel}: ${escapeHTML(order.party)}</p>
+          <p>${escapeHTML(order.detail)}</p>
+        </div>
+        <div class="order-actions">
+          <span class="status-badge ${status.className}">${status.label}</span>
+          <div class="action-buttons">${actionButtons}</div>
+        </div>`;
+        }
+        container.appendChild(div);
+    });
+}
+
+// ── 4 · 概览统计 ──────────────────────────────────────────────
+function refreshStats() {
+    const activeWanted = wantedData.filter(function (w) { return w.status === "active"; }).length;
+    const pendingOrders = ordersData.filter(function (o) {
+        return o.status === "pending-payment" || o.status === "pending-meetup";
+    }).length;
+
+    document.getElementById("stat-listings").textContent = listingsData.length;
+    document.getElementById("stat-wanted").textContent = activeWanted;
+    document.getElementById("stat-orders").textContent = pendingOrders;
+
+    document.getElementById("stat-listings-note").textContent =
+        listingsData.length ? "all visible on the board" : "nothing on sale yet";
+    document.getElementById("stat-wanted-note").textContent =
+        wantedData.length ? wantedData.length + " post" + (wantedData.length > 1 ? "s" : "") + " in total" : "post a wanted request";
+    document.getElementById("stat-orders-note").textContent =
+        ordersData.length ? pendingOrders + " of " + ordersData.length + " need action" : "no orders yet";
+}
+
+function renderAll() {
+    renderListings();
+    renderWanted();
+    renderOrders();
+    refreshStats();
+}
+
+// ── 5 · My Listings 事件 ──────────────────────────────────────
+const listingsContainer = document.getElementById("listings-container");
+
+listingsContainer.addEventListener("click", function (e) {
+    const row = e.target.closest(".list-item");
+    if (!row) return;
+    const id = parseInt(row.dataset.id, 10);
+
+    if (e.target.matches(".btn-edit")) {
+        editingListingId = id;
+        renderListings();
+        return;
+    }
+    if (e.target.matches(".btn-cancel-edit")) {
+        editingListingId = null;
+        renderListings();
+        return;
+    }
+    if (e.target.matches(".btn-delete")) {
+        const index = listingsData.findIndex(function (item) { return item.id === id; });
+        if (index === -1) return;
+
+        // 替换原生 confirm
+        showConfirm("Delete this listing?", function () {
+            const removed = listingsData.splice(index, 1)[0];
+            if (editingListingId === id) editingListingId = null;
+            renderAll();
+        });
     }
 });
 
-// 4. 初始化渲染
-// 如果你有 switchTab 函数，确保在切换到 listings 时调用 renderListings()
-renderListings();
+listingsContainer.addEventListener("submit", function (e) {
+    const form = e.target.closest("form.inline-edit");
+    if (!form) return;
+    e.preventDefault();
+    const id = parseInt(form.dataset.id, 10);
+    const index = listingsData.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
+
+    const data = new FormData(form);
+    const item = listingsData[index];
+    item.title = String(data.get("title") || "").trim() || "Untitled";
+    item.course = String(data.get("course") || "").trim();
+    item.price = Number(data.get("price")) || 0;
+    item.tag = String(data.get("tag") || "used");
+
+    editingListingId = null;
+    renderAll();
+});
+
+// ── 6 · My Wanted 事件 ────────────────────────────────────────
+const wantedContainer = document.getElementById("wanted-container");
+
+wantedContainer.addEventListener("click", function (e) {
+    const row = e.target.closest(".list-item");
+    if (!row) return;
+    const id = parseInt(row.dataset.id, 10);
+    const index = wantedData.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
+
+    if (e.target.matches(".btn-edit")) {
+        editingWantedId = id;
+        renderWanted();
+        return;
+    }
+    if (e.target.matches(".btn-cancel-edit")) {
+        editingWantedId = null;
+        renderWanted();
+        return;
+    }
+    if (e.target.matches(".btn-toggle-status")) {
+        const item = wantedData[index];
+        item.status = item.status === "active" ? "fulfilled" : "active";
+        renderAll();
+        return;
+    }
+    if (e.target.matches(".btn-delete")) {
+        showConfirm("Delete this wanted post?", function () {
+            const removed = wantedData.splice(index, 1)[0];
+            if (editingWantedId === id) editingWantedId = null;
+            renderAll();
+        });
+    }
+});
+
+wantedContainer.addEventListener("submit", function (e) {
+    const form = e.target.closest("form.inline-edit");
+    if (!form) return;
+    e.preventDefault();
+    const id = parseInt(form.dataset.id, 10);
+    const index = wantedData.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
+
+    const data = new FormData(form);
+    const item = wantedData[index];
+    item.title = String(data.get("title") || "").trim() || "Untitled";
+    item.course = String(data.get("course") || "").trim();
+    item.budget = Number(data.get("budget")) || 0;
+    item.note = String(data.get("note") || "").trim();
+
+    editingWantedId = null;
+    renderAll();
+});
+
+// ── 7 · My Orders 事件 ────────────────────────────────────────
+const ordersContainer = document.getElementById("orders-container");
+
+ordersContainer.addEventListener("click", function (e) {
+    const row = e.target.closest(".list-item");
+    if (!row) return;
+    const id = parseInt(row.dataset.id, 10);
+    const index = ordersData.findIndex(function (o) { return o.id === id; });
+    if (index === -1) return;
+
+    if (e.target.matches(".btn-cancel-edit")) {
+        editingOrderId = null;
+        renderOrders();
+        return;
+    }
+
+    const actionBtn = e.target.closest(".btn-action");
+    if (!actionBtn) return;
+    const action = actionBtn.dataset.action;
+    const order = ordersData[index];
+
+    if (action === "edit-order") {
+        editingOrderId = id;
+        renderOrders();
+        return;
+    }
+    if (action === "pay") {
+        order.status = "pending-meetup";
+        renderAll();
+    }
+    if (action === "complete") {
+        order.status = "completed";
+        renderAll();
+    }
+    if (action === "cancel-order") {
+        // 替换原生 confirm
+        showConfirm("Cancel this order?", function () {
+            order.status = "cancelled";
+            renderAll();
+        });
+    }
+});
+
+ordersContainer.addEventListener("submit", function (e) {
+    const form = e.target.closest("form.inline-edit");
+    if (!form) return;
+    e.preventDefault();
+    const id = parseInt(form.dataset.id, 10);
+    const index = ordersData.findIndex(function (o) { return o.id === id; });
+    if (index === -1) return;
+
+    const data = new FormData(form);
+    const order = ordersData[index];
+    order.role = String(data.get("role") || "buying");
+    order.title = String(data.get("title") || "").trim() || "Untitled";
+    order.party = String(data.get("party") || "").trim();
+    order.detail = String(data.get("detail") || "").trim();
+    order.status = String(data.get("status") || "pending-payment");
+
+    editingOrderId = null;
+    renderAll();
+});
+
+// ── 8 · 侧边栏 + Wanted 添加表单 ─────────────────────────────
+document.getElementById("toggle-wanted-form").addEventListener("click", function () {
+    const form = document.getElementById("wanted-add-form");
+    form.hidden = !form.hidden;
+    if (!form.hidden) form.querySelector('input[name="title"]').focus();
+});
+
+// 👇 新增这部分：点击 Cancel 隐藏表单并清空内容
+document.getElementById("cancel-wanted-form").addEventListener("click", function () {
+    const form = document.getElementById("wanted-add-form");
+    form.hidden = true;
+    form.reset();
+});
+
+document.getElementById("wanted-add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    const data = new FormData(this);
+    const title = String(data.get("title") || "").trim();
+    if (!title) return;
+
+    const item = {
+        id: nextWantedId++,
+        title: title,
+        course: String(data.get("course") || "").trim(),
+        budget: Number(data.get("budget")) || 0,
+        note: String(data.get("note") || "").trim(),
+        status: "active"
+    };
+    wantedData.push(item);
+
+    this.reset();
+    this.hidden = true;
+    renderAll();
+});
+
+// ── 9 · 启动 ─────────────────────────────────────────────────
+renderAll();

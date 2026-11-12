@@ -178,7 +178,7 @@ nav a:hover { color: #A02337; }
     right: 40px;
     width: 50px;
     height: 50px;
-    background-color: var(--primary-color, #1e4fa8); /* 使用你的主题蓝 */
+    background-color: var(--color-primary, #1e4fa8); /* 使用你的主题蓝 */
     color: white;
     border: none;
     border-radius: 50%;
@@ -208,7 +208,7 @@ nav a:hover { color: #A02337; }
 
 /* 悬停效果：变成主题橙色 */
 .back-to-top:hover {
-    background-color: var(--accent-color, #153a7a);
+    background-color: var(--color-primary-dark, #153a7a);
     box-shadow: 0 6px 20px rgba(21, 58, 122, 0.4);
     transform: translateY(-3px); /* 轻微上浮 */
 }

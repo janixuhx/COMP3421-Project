@@ -1,16 +1,4 @@
 /* ================= 1. 全局基础样式 ================= */
-:root {
-    --bg-color: #f4f7f6;
-    --sidebar-bg: #2c3e50;
-    --text-main: #333;
-    --text-light: #777;
-    --card-bg: #ffffff;
-    --border-color: #e0e0e0;
-    --success: #2ecc71;
-    --warning: #f1c40f;
-    --danger: #e74c3c;
-}
-
 * {
     box-sizing: border-box;
     margin: 0;
@@ -68,7 +56,7 @@ header > div {
     position: absolute;
     top: -6px;
     right: -8px;
-    background-color: var(--danger);
+    background-color: var(--color-danger);
     color: white;
     font-size: 0.7rem; /* 字体可以稍微小一点 */
 
@@ -94,7 +82,7 @@ header > div {
 /* 左侧边栏 */
 .sidebar {
     width: 250px;
-    background-color: var(--sidebar-bg);
+    background-color: var(--color-sidebar);
     color: white;
     display: flex;
     flex-direction: column;
@@ -151,7 +139,7 @@ header > div {
 }
 
 .nav-item:hover, .nav-item.active {
-    background-color: var(--primary-color);
+    background-color: var(--color-primary);
 }
 
 /* 右侧内容区 */
@@ -177,7 +165,7 @@ header > div {
 /* ================= 4. 内部组件样式 (卡片/按钮/标签) ================= */
 h2 {
     margin-bottom: 20px;
-    color: var(--sidebar-bg);
+    color: var(--color-sidebar);
 }
 
 /* 概览统计卡片 */
@@ -188,11 +176,11 @@ h2 {
     margin-bottom: 30px;
 }
 .stat-card {
-    background-color: var(--card-bg);
+    background-color: var(--color-surface);
     padding: 20px;
     border-radius: 8px;
     box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-    border-left: 5px solid var(--primary-color);
+    border-left: 5px solid var(--color-primary);
 }
 
 .stat-card h3 {
@@ -201,12 +189,12 @@ h2 {
 }
 
 .stat-card p {
-    color: var(--text-light);
+    color: var(--color-text-muted);
     font-size: 0.9rem;
 }
 /* 列表项样式 (用于商品、求购、订单) */
 .list-item {
-    background-color: var(--card-bg);
+    background-color: var(--color-surface);
     padding: 15px;
     border-radius: 8px;
     margin-bottom: 15px;
@@ -214,14 +202,14 @@ h2 {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--color-border);
 }
 
 .list-info h4 {
     margin-bottom: 5px;
 }
 .list-info p {
-    color: var(--text-light);
+    color: var(--color-text-muted);
     font-size: 0.9rem;
 }
 
@@ -242,10 +230,10 @@ h2 {
     font-weight: bold;
     color: white;
 }
-.status-pending-payment { background-color: var(--warning); color: #333; }
+.status-pending-payment { background-color: var(--color-warning); color: #333; }
 .status-pending-meetup { background-color: #3498db; }
-.status-completed { background-color: var(--success); }
-.status-match { background-color: var(--primary-color); }
+.status-completed { background-color: var(--color-success); }
+.status-match { background-color: var(--color-primary); }
 
 /* 按钮 */
 .btn {
@@ -257,9 +245,9 @@ h2 {
     transition: opacity 0.3s;
 }
 .btn:hover { opacity: 0.8; }
-.btn-primary { background-color: var(--primary-color); color: white; }
-.btn-outline { background-color: transparent; border: 1px solid var(--border-color); }
-.btn-danger { background-color: var(--danger); color: white; }
+.btn-primary { background-color: var(--color-primary); color: white; }
+.btn-outline { background-color: transparent; border: 1px solid var(--color-border); }
+.btn-danger { background-color: var(--color-danger); color: white; }
 
 .action-buttons { display: flex; gap: 10px; }
 
@@ -286,8 +274,8 @@ h2 {
 
 /* 添加表单 (New Listing / New Wanted) */
 .add-form {
-    background: var(--card-bg);
-    border: 1px dashed var(--border-color);
+    background: var(--color-surface);
+    border: 1px dashed var(--color-border);
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 18px;
@@ -306,23 +294,23 @@ h2 {
     flex-direction: column;
     gap: 4px;
     font-size: 0.82rem;
-    color: var(--text-light);
+    color: var(--color-text-muted);
     flex: 1 1 160px;
 }
 .edit-field input,
 .edit-field select {
     padding: 8px 10px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--color-border);
     border-radius: 6px;
     font: inherit;
-    color: var(--text-main);
+    color: var(--color-text);
     background: #fff;
 }
 .edit-field input:focus,
 .edit-field select:focus {
-    outline: 2px solid var(--primary-color);
+    outline: 2px solid var(--color-primary);
     outline-offset: 1px;
-    border-color: var(--primary-color);
+    border-color: var(--color-primary);
 }
 
 /* 行内编辑表单 (Inline Edit) */
@@ -336,10 +324,10 @@ h2 {
 .inline-edit input,
 .inline-edit select {
     padding: 7px 9px;
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--color-border);
     border-radius: 6px;
     font: inherit;
-    color: var(--text-main);
+    color: var(--color-text);
     flex: 1 1 150px;
     min-width: 0;
 }
@@ -350,7 +338,7 @@ h2 {
 
 /* 概览卡片下方的小字 */
 .stat-note {
-    color: var(--text-light);
+    color: var(--color-text-muted);
     font-size: 0.78rem;
 }
 
@@ -398,7 +386,7 @@ h2 {
     visibility: visible;
 }
 .custom-modal-content {
-    background: var(--card-bg);
+    background: var(--color-surface);
     padding: 24px;
     border-radius: 10px;
     width: 90%;
@@ -413,7 +401,7 @@ h2 {
 }
 .custom-modal-content p {
     font-size: 1.1rem;
-    color: var(--text-main);
+    color: var(--color-text);
     margin-bottom: 20px;
     font-weight: 600;
 }
@@ -426,7 +414,7 @@ h2 {
 /* ================= 8. 单独定制 Mark Fulfilled 按钮颜色 ================= */
 .btn-success {
     background-color: #10b981;
-    color: white !important;
+    color: white;
     border: none;
 }
 .btn-success:hover {

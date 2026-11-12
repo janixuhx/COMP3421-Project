@@ -76,8 +76,6 @@ body {
     --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
     --sans:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
 }
-*,*::before,*::after{box-sizing:border-box}
-html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
 body{
     background:var(--abyss);

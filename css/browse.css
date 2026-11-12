@@ -85,7 +85,7 @@
     left: 0;
     width: 340px;
     height: 100vh;
-    background: var(--bg-color, #f4f7f6); /* 使用全局底色 */
+    background: var(--color-bg, #f4f7f6); /* 使用全局底色 */
     z-index: 1000;
     padding: 20px;
     overflow-y: auto; /* 内容过多可滚动 */
@@ -345,3 +345,13 @@
     font-size: 0.85rem;
     color: #64748b;
 }
+
+@media (max-width: 900px) {
+    .page-layout {
+        grid-template-columns: 1fr; /* 变单列 */
+    }
+    .sidebar .search-panel-container {
+        margin-bottom: 20px;
+    }
+}
+

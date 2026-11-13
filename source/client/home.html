@@ -1,101 +1,61 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <title>CampusBookHub</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusBookHub - Home</title>
+  <meta name="description" content="CampusBookHub is a platform for PolyU students to easily buy and sell second-hand textbooks and study notes.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/bootstrap-lite.css">
+  <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chicle&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
-<body>
-<div class="bg-wrap" aria-hidden="true">
-  <video id="bgVideo"
-         autoplay muted loop playsinline
-         preload="auto"
-         poster="https://aka.doubaocdn.com/s/u78NlGZFQW">
-    <source src="https://aka.doubaocdn.com/s/9zxIWeuf8M" type="video/mp4">
-  </video>
-  <div class="bg-shade"></div>
-</div>
-<!-- ================= Hero Section ================= -->
-<div class="container-fluid hero-section d-flex flex-column align-items-center justify-content-center position-relative text-white">
-  <p class="position-absolute top-0 start-50 translate-middle-x mt-4 text-center fw-semibold"
-     style="font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; color: #d7e7ff;">
-    Campus Textbook and Study Notes Trading Platform
-  </p>
-  <div class="text-center px-4" style="max-width: 850px;">
-    <h1 class="display-1 chicle-regular" style="font-size: 8rem; letter-spacing: 3px;">CampusBookHub</h1>
 
-    <h5 class="fst-italic mt-4 mb-4 text-shadow-heavy" style="font-family: 'Playfair Display', serif; font-size: 1.8rem;">
-      Pass the Knowledge, Not the Price
-    </h5>
-    <p class="lead mb-5 text-shadow-heavy" style="font-size: 1.15rem; font-weight: 300; line-height: 1.6;">
-      The ultimate platform to buy and sell used textbooks, share study notes, and connect with peers. Save money, reduce waste, and excel together.
-    </p>
-    <div class="d-flex gap-3 justify-content-center flex-wrap">
-      <a href="login.html" class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill shadow guest-btn position-relative z-3">Get Started</a>
-      <a href="#features" class="btn btn-outline-light btn-lg px-4 py-2 rounded-pill shadow guest-btn position-relative z-3">Learn More</a>
+<body>
+  <!-- 导航栏 -->
+  <header>
+    <a href="index.html" class="logo">
+      <i class="fas fa-book-open" aria-hidden="true"></i>
+      <span>CampusBookHub</span>
+    </a>
+    <nav class="main-nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="wanted_board.html">Wanted Board</a>
+      <a href="dashboard.html">Dashboard</a>
+    </nav>
+    <div>
+      <a href="login.html" class="btn-login"><span>Return to Login</span></a>
     </div>
-  </div>
-</div>
-<!-- ================= 核心功能区 ================= -->
-<div id="features" class="py-5 min-vh-100">
-  <div class="container py-5">
-    <div class="text-center mb-5">
-      <h2 class="fw-light chicle-regular" style="color: rgba(4, 19, 28, 0.2); -webkit-text-stroke: 1px white; font-size: 3rem;text-shadow: 1px 1px 10px rgba(255, 255, 255, 0.4)">Why Choose Us ?</h2>
-      <p class="text-white text-opacity-75">Everything you need for a smarter, more affordable campus life.</p>
+  </header>
+
+  <!-- Hero 搜索区 -->
+  <section class="hero">
+    <h1 style="font-family: 'Playfair Display', serif;">Find Your Study Materials</h1>
+    <p>Buy and sell second-hand textbooks and study notes within PolyU.</p>
+    <div class="search-bar">
+      <label for="search-input" class="sr-only">Search courses</label>
+      <input id="search-input" type="text" placeholder="Search by course code, course title, or keywords...">
+      <button><i class="fas fa-search"></i> <a href="browse.html">Search</a></button>
     </div>
-    <div class="row g-4">
-      <!-- 特色 1 -->
-      <div class="col-md-4">
-        <div class="card h-100 border-0 rounded-4 text-center p-4 feature-card bg-white bg-opacity-75">
-          <div class="card-body">
-            <div class="feature-icon mb-3">📚</div>
-            <h4 class="card-title fw-bold">Affordable Books</h4>
-            <p class="card-text text-muted">Find second-hand textbooks at a fraction of the original price. Save your budget for what truly matters.</p>
-          </div>
-        </div>
-      </div>
-      <!-- 特色 2 -->
-      <div class="col-md-4">
-        <div class="card h-100 border-0 rounded-4 text-center p-4 feature-card bg-white bg-opacity-75">
-          <div class="card-body">
-            <div class="feature-icon mb-3">📝</div>
-            <h4 class="card-title fw-bold">Share Notes</h4>
-            <p class="card-text text-muted">Collaborate with peers. Share your well-organized notes and learn from the best students on campus.</p>
-          </div>
-        </div>
-      </div>
-      <!-- 特色 3 -->
-      <div class="col-md-4">
-        <div class="card h-100 border-0 rounded-4 text-center p-4 feature-card bg-white bg-opacity-75">
-          <div class="card-body">
-            <div class="feature-icon mb-3">🌱</div>
-            <h4 class="card-title fw-bold">Eco-Friendly</h4>
-            <p class="card-text text-muted">Reuse and recycle. Reduce paper waste by passing your old books and notes to the next generation.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-<!-- ================= Footer ================= -->
-<footer class="bg-transparent text-white text-center py-4">
-  <div class="container">
-    <p class="mb-2">&copy; 2026 CampusBookHub. All rights reserved.</p>
-    <div class="d-flex justify-content-center gap-3">
-      <a href="login.html" class="text-white text-decoration-none">Login</a>
-      <a href="#" class="text-white text-decoration-none">Privacy Policy</a>
-      <a href="#" class="text-white text-decoration-none">Terms of Service</a>
-    </div>
-  </div>
-</footer>
-<script src="js/home.js" defer></script>
+  </section>
+
+  <!-- 商品展示区 -->
+  <main class="container">
+    <h2 class="section-title">Latest Textbooks</h2>
+    <!-- 只保留这个空容器 -->
+    <div class="grid" id="home-card-grid"></div>
+  </main>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/home.js" defer></script>
 </body>
+
 </html>

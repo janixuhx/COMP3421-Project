@@ -14,15 +14,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Chicle&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="bg-wrap" aria-hidden="true">
-    <video id="bgVideo"
-           autoplay muted loop playsinline
-           preload="auto"
-           poster="https://aka.doubaocdn.com/s/u78NlGZFQW">
-      <source src="https://aka.doubaocdn.com/s/9zxIWeuf8M" type="video/mp4">
-    </video>
-    <div class="bg-shade"></div>
-  </div>
+<div class="bg-wrap" aria-hidden="true">
+  <!-- 务必保留 muted 属性，否则浏览器会拦截自动播放 -->
+  <video id="bgVideo" autoplay muted loop playsinline preload="auto">
+    <source src="video/bg.mp4" type="video/mp4">
+  </video>
+  <div class="bg-shade"></div>
+</div>
   <div class="container-fluid min-vh-100 d-flex align-items-center position-relative">
     <p class="position-absolute top-0 start-50 translate-middle-x mt-4 text-center fw-semibold"
        style="font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; color: #d7e7ff;">
@@ -60,7 +58,7 @@
             </div>
           </div>
         </div>
-        <a href="index.html" class="btn btn-outline-light mt-4 px-4 py-2 rounded-pill shadow-sm guest-btn"
+        <a href="home.html" class="btn btn-outline-light mt-4 px-4 py-2 rounded-pill shadow-sm guest-btn"
            style="font-weight: 500; ">
           Just browsing? Explore as a Guest &rarr;
         </a>

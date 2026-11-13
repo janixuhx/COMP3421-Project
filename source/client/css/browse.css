@@ -320,7 +320,7 @@
 }
 
 .btn-search-submit:hover {
-    background-color: #A02337; /* Hover 时变成深红色 */
+    background-color: #0066ff; /* Hover 时变成深红色 */
 }
 
 /* =========================================
@@ -335,7 +335,7 @@
 
 .card-footer .price {
     font-weight: 700;
-    color: #153a7a; /* 保持你 layout.css 里的深蓝色 */
+    color: #153a7a; /* 保持 layout.css 里的深蓝色 */
 }
 
 .card-footer .seller {

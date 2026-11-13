@@ -1,90 +1,64 @@
-// ==========================================
-// Home Page - 动态渲染最新商品
-// ==========================================
+// === 自定义平滑滚动速度控制 ===
+document.addEventListener("DOMContentLoaded", () => {
+    // 获取所有点击后会跳转锚点的链接，以及你的“回到顶部”按钮
+    // 假设回到顶部按钮的 href="#top" 或者 href="#"
+    const scrollLinks = document.querySelectorAll('a[href^="#"]');
 
-// 1. 定义商品数据蓝图
-class HomeCard {
-    constructor(courseCode, title, price, condition, imageUrl) {
-        this.courseCode = courseCode;
-        this.title = title;
-        this.price = price;
-        this.condition = condition;
-        this.imageUrl = imageUrl; // 新增图片链接
-    }
-}
+    scrollLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href');
 
-// 2. 模拟数据
-const homeTextbooks = [
-    new HomeCard("COMP2411", "Database Systems: The Complete Book", 250, "Brand New", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("AMA1130", "Calculus: Early Transcendentals", 180, "Used", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP3421", "Web Application Design Notes", 120, "Brand New", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("PHYS1001", "University Physics with Modern Physics", 150, "Used", "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP2411", "Database Systems: The Complete Book", 250, "Brand New", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("AMA1130", "Calculus: Early Transcendentals", 180, "Used", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP3421", "Web Application Design Notes", 120, "Brand New", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("PHYS1001", "University Physics with Modern Physics", 150, "Used", "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP2411", "Database Systems: The Complete Book", 250, "Brand New", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("AMA1130", "Calculus: Early Transcendentals", 180, "Used", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP3421", "Web Application Design Notes", 120, "Brand New", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("PHYS1001", "University Physics with Modern Physics", 150, "Used", "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP2411", "Database Systems: The Complete Book", 250, "Brand New", "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("AMA1130", "Calculus: Early Transcendentals", 180, "Used", "https://images.unsplash.com/photo-1532012197267-da84d127e765?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("COMP3421", "Web Application Design Notes", 120, "Brand New", "https://images.unsplash.com/photo-1517842645767-c639042777db?auto=format&fit=crop&w=400&q=80"),
-    new HomeCard("PHYS1001", "University Physics with Modern Physics", 150, "Used", "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=400&q=80")
-];
-
-// 3. 生成单张卡片
-function createHomeCard(cardData) {
-    const article = document.createElement("article");
-    article.className = "card";
-
-    // 图片区和标签
-    const imgDiv = document.createElement("div");
-    imgDiv.className = "card-img";
-
-    // --- 新增图片元素 ---
-    const img = document.createElement("img");
-    img.src = cardData.imageUrl;
-    img.alt = cardData.title;
-    imgDiv.append(img); // 把图片加进去
-    // --------------------
-
-    const tagSpan = document.createElement("span");
-    tagSpan.className = cardData.condition === "Used" ? "image-tag used" : "image-tag";
-    tagSpan.textContent = cardData.condition;
-    imgDiv.append(tagSpan);
-
-    // 内容区
-    const contentDiv = document.createElement("div");
-    contentDiv.className = "card-content";
-
-    const courseP = document.createElement("p");
-    courseP.className = "course-code";
-    courseP.textContent = cardData.courseCode;
-
-    const titleH3 = document.createElement("h3");
-    titleH3.className = "card-title";
-    titleH3.textContent = cardData.title;
-
-    const priceP = document.createElement("p");
-    priceP.className = "price";
-    priceP.textContent = `$${cardData.price}`;
-
-    contentDiv.append(courseP, titleH3, priceP);
-    article.append(imgDiv, contentDiv);
-
-    return article;
-}
-
-// 4. 渲染列表
-function renderHomeCards() {
-    const grid = document.querySelector("#home-card-grid");
-    if (!grid) return; // 防止在非首页报错
-    grid.innerHTML = "";
-    homeTextbooks.forEach(item => {
-        grid.append(createHomeCard(item));
+            // 如果 href 是 "#"，说明是回到顶部
+            if (targetId === '#') {
+                e.preventDefault(); // 阻止默认的瞬间跳转
+                scrollToTarget(0);  // 滚到 0
+            }
+            // 如果是 "#features" 这种具体锚点
+            else if (targetId !== '#') {
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    e.preventDefault();
+                    // 获取目标元素的顶部位置（稍微往上偏移一点，防止被导航栏挡住）
+                    const targetPosition = targetElement.getBoundingClientRect().top + window.scrollY;
+                    scrollToTarget(targetPosition);
+                }
+            }
+        });
     });
-}
 
-// 5. 执行渲染
-renderHomeCards();
+    // === 核心滚动函数（在这里改速度！） ===
+    function scrollToTarget(targetPosition) {
+        const startPosition = window.scrollY; // 当前位置
+        const distance = targetPosition - startPosition; // 需要滚动的总距离
+
+        // 🔥 修改这里：控制滑动的时间（单位：毫秒）。
+        // 默认设置为 600ms。如果你觉得太快，改成 1000 或 1500 试试！
+        const duration = 600;
+
+        let startTime = null;
+
+        // 缓动函数：easeInOutQuad（开始慢、中间快、结尾慢，视觉最舒服）
+        function animation(currentTime) {
+            if (startTime === null) startTime = currentTime;
+            const timeElapsed = currentTime - startTime;
+
+            // 计算当前位置
+            const run = easeInOutSine(timeElapsed, startPosition, distance, duration);
+            window.scrollTo(0, run);
+
+            // 如果时间还没到，继续下一帧动画
+            if (timeElapsed < duration) {
+                requestAnimationFrame(animation);
+            }
+        }
+
+        // 缓动数学公式
+        // 温和版：正弦缓动（两端和中间速度差距最小）
+        function easeInOutSine(t, b, c, d) {
+            return -c / 2 * (Math.cos(Math.PI * t / d) - 1) + b;
+        }
+
+        // 启动动画
+        requestAnimationFrame(animation);
+    }
+});

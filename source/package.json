@@ -1,0 +1,30 @@
+{
+  "name": "campusbookhub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CampusBookHub \u2014 a campus second-hand textbook and study-notes trading platform (COMP3421 final project)",
+  "main": "server/src/server.js",
+  "scripts": {
+    "start": "node server/src/server.js",
+    "dev": "node --watch server/src/server.js",
+    "db:reset": "node server/src/scripts/reset-db.js",
+    "db:seed": "node server/src/scripts/seed.js",
+    "test": "node --test \"tests/api/*.test.js\""
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.0.3",
+    "dotenv": "^18.0.9",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.3",
+    "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.1"
+  }
+}

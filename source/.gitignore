@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+
+# SQLite database and its write-ahead log
+database/*.db
+database/*.db-wal
+database/*.db-shm
+
+# Uploaded images (runtime data, not source)
+uploads/*
+!uploads/.gitkeep
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

@@ -162,11 +162,11 @@ router.get('/', (req, res) => {
             l.department LIKE ? OR
             l.condition LIKE ? OR 
             l.format LIKE ? OR
+            l.type LIKE ? OR 
             l.major LIKE ?
         )`);
         const like = `%${String(req.query.q).trim()}%`;
-        // 动态生成 7 个 like
-        params.push(...Array(7).fill(like));
+        params.push(...Array(8).fill(like));
     }
 
     const sort = {

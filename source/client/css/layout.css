@@ -197,3 +197,40 @@ nav a:hover { color: #A02337; }
         height: 44px;
     }
 }
+
+
+.image-tag {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    z-index: 10;
+}
+
+.image-tag.tag-brand-new {
+    background: hsl(125, 90%, 80%);
+    color: hsl(125, 100%, 20%);
+}
+.image-tag.tag-like-new {
+    background: hsl(200, 90%, 80%);
+    color: hsl(200, 100%, 20%);
+}
+.image-tag.used {
+    background: hsl(35, 90%, 80%);
+    color: hsl(35, 100%, 20%);
+}
+.image-tag.tag-handwritten {
+    background: hsl(270, 80%, 85%);
+    color: hsl(270, 80%, 25%);
+}
+.image-tag.tag-printed {
+    background: hsl(210, 20%, 85%);
+    color: hsl(210, 20%, 30%);
+}
+.image-tag.tag-digital {
+    background: hsl(170, 80%, 80%);
+    color: hsl(170, 100%, 20%);
+}

@@ -39,7 +39,7 @@ const authLimiter = config.env === 'test'
 
 const BCRYPT_COST = 10;
 
-const findByStudentId = db.prepare('SELECT * FROM users WHERE student_id = ?');
+const findByStudentId = db.prepare('SELECT * FROM users WHERE student_id = ? COLLATE NOCASE');
 const findByEmail = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)');
 const insertUser = db.prepare(
     'INSERT INTO users (student_id, name, email, password_hash) VALUES (?, ?, ?, ?)'
@@ -86,7 +86,8 @@ router.post('/login', authLimiter, (req, res) => {
     // The login page ships with an email field, the register page uses the
     // student id. Both are accepted here so the two forms never disagree:
     // 8 digits is treated as a student id, anything else as an email.
-    const account = v.string('student_id', { required: false }) || v.string('email', { required: false });
+    let account = v.string('student_id', { required: false }) || v.string('email', { required: false });
+    if (account) account = account.trim();
     const password = req.body.password;
     if (typeof password !== 'string' || password.length === 0) {
         v.fail('password', 'is required');
@@ -96,7 +97,9 @@ router.post('/login', authLimiter, (req, res) => {
     }
     v.check();
 
-    const row = /^\d{8}$/.test(account)
+    const isStudentId = /^\d{8}[A-Za-z]?$/.test(account);
+
+    const row = isStudentId
         ? findByStudentId.get(account)
         : findByEmail.get(account.toLowerCase());
     // Compare against a dummy hash when the account is unknown, so an attacker

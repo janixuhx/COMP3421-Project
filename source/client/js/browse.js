@@ -1,5 +1,3 @@
-
-// 侧边栏 UI 逻辑
 function initMultiSelect(containerId) {
     const root = document.getElementById(containerId);
     if (!root) return;
@@ -37,8 +35,6 @@ function initMultiSelect(containerId) {
 initMultiSelect('condition-select');
 initMultiSelect('format-select');
 
-
-// Tab 切换逻辑
 const modeRadios = document.querySelectorAll('input[name="searchMode"]');
 
 modeRadios.forEach(radio => {
@@ -50,6 +46,18 @@ modeRadios.forEach(radio => {
 
         document.querySelectorAll('.mode-tab').forEach(label => label.classList.remove('active'));
         this.closest('.mode-tab').classList.add('active');
+
+        if (isExact) {
+            document.querySelectorAll('#format-select input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.dispatchEvent(new Event('change'));
+            });
+        } else {
+            document.querySelectorAll('#condition-select input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.dispatchEvent(new Event('change'));
+            });
+        }
     });
 });
 
@@ -58,19 +66,20 @@ if (initialChecked) {
     initialChecked.dispatchEvent(new Event('change'));
 }
 
-// 数据请求与渲染核心逻辑
 function createProductCard(item) {
     const article = document.createElement("article");
     article.className = "product-card";
 
     let tagClass = "status-tag ";
+
     if (item.type === "textbook") {
         if (item.condition === "like_new") { displayTag = "Like New"; tagClass += "image-tag-like-new"; }
-        else if (item.condition === "brand_new") { displayTag = "Brand New"; tagClass += "image-tag-like-new"; }
+        else if (item.condition === "brand_new") { displayTag = "Brand New"; tagClass += "image-tag-brand-new"; }
         else { displayTag = "Used"; tagClass += "tag-used"; }
     } else {
         if (item.format === "handwritten") { displayTag = "Handwritten"; tagClass += "image-tag-handwritten"; }
-        else { displayTag = item.format === "printed" ? "Printed" : "Digital"; tagClass += "tag-used"; }
+        else if (item.format === "printed") { displayTag = "Printed"; tagClass += "tag-printed"; }
+        else { displayTag = "Digital"; tagClass += "tag-digital"; }
     }
 
     const imageUrl = item.image_path ? item.image_path : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
@@ -112,27 +121,43 @@ async function fetchAndRenderProducts() {
 
     const checkedRadio = document.querySelector('input[name="searchMode"]:checked');
     const activeMode = checkedRadio ? checkedRadio.value : 'exact';
-    apiParams.set('type', activeMode === 'exact' ? 'textbook' : 'notes');
+
+    if (!keyword) {
+        apiParams.set('type', activeMode === 'exact' ? 'textbook' : 'notes');
+    } else if (keyword.toLowerCase() === 'notes') {
+        const fuzzyRadio = document.querySelector('input[name="searchMode"][value="fuzzy"]');
+        if (fuzzyRadio && !fuzzyRadio.checked) {
+            fuzzyRadio.checked = true;
+            fuzzyRadio.dispatchEvent(new Event('change'));
+        }
+        apiParams.set('type', 'notes');
+    }
 
     if (activeMode === 'exact') {
         deptSelect = document.getElementById('department-textbook');
     } else {
         deptSelect = document.getElementById('department');
     }
-    const deptRaw = deptSelect ? deptSelect.value : '';
 
+    const deptRaw = deptSelect ? deptSelect.value : '';
     if (deptRaw) {
         const DEPT_MAP = { comp: 'COMP', math: 'AMA', eng: 'EEE' };
         apiParams.set('department', DEPT_MAP[deptRaw] || deptRaw);
     }
 
-    // 读取 Condition (映射给后端)
-    const conds = Array.from(document.querySelectorAll('#condition-select input:checked'))
-        .map(cb => cb.value === 'new' ? 'brand_new' : (cb.value === 'like-new' ? 'like_new' : 'used'));
-    if (conds.length > 0) apiParams.set('condition', conds.join(','));
+    if (activeMode === 'exact') {
+        const conds = Array.from(document.querySelectorAll('#condition-select input:checked'))
+            .map(cb => cb.value === 'new' ? 'brand_new' : (cb.value === 'like-new' ? 'like_new' : 'used'));
+        if (conds.length > 0) apiParams.set('condition', conds.join(','));
+    } else {
+        const formats = Array.from(document.querySelectorAll('#format-select input:checked')).map(cb => cb.value);
+        if (formats.length > 0) apiParams.set('format', formats.join(','));
+    }
 
-    const formats = Array.from(document.querySelectorAll('#format-select input:checked')).map(cb => cb.value);
-    if (formats.length > 0) apiParams.set('format', formats.join(','));
+    const sortSelect = document.getElementById('browse-sort');
+    if (sortSelect && sortSelect.value) {
+        apiParams.set('sort', sortSelect.value);
+    }
 
     console.log("准备请求的 URL:", `/listings?${apiParams.toString()}`);
 
@@ -140,8 +165,11 @@ async function fetchAndRenderProducts() {
         const data = await API.get(`/listings?${apiParams.toString()}`);
         grid.innerHTML = "";
 
+        const endOfListMsg = document.getElementById('end-of-list');
+
         if (data.items.length === 0) {
             grid.innerHTML = `<p style="color:#777; padding: 20px;">No items match your search.</p>`;
+            if (endOfListMsg) endOfListMsg.style.display = 'none';
             return;
         }
 
@@ -149,23 +177,17 @@ async function fetchAndRenderProducts() {
             grid.append(createProductCard(item));
         });
 
+        if (endOfListMsg) {
+            endOfListMsg.style.display = 'flex';
+        }
+
     } catch (err) {
         console.error("请求失败:", err);
         grid.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
     }
 }
 
-// 表单提交与侧边栏交互
-document.getElementById('searchForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    fetchAndRenderProducts();
-
-    document.getElementById('sidebar').classList.remove('open');
-    document.getElementById('sidebarOverlay').classList.remove('open');
-});
-
 document.addEventListener('DOMContentLoaded', () => {
-    // 页面刚进来时，先执行一次渲染
     fetchAndRenderProducts();
 
     const sidebar = document.getElementById('sidebar');
@@ -176,7 +198,6 @@ document.addEventListener('DOMContentLoaded', () => {
     function openSidebar() {
         sidebar.classList.add('open');
         overlay.classList.add('open');
-
         setTimeout(() => {
             const checkedRadio = document.querySelector('input[name="searchMode"]:checked');
             if (checkedRadio) checkedRadio.focus();
@@ -186,11 +207,68 @@ document.addEventListener('DOMContentLoaded', () => {
     function closeSidebar() {
         sidebar.classList.remove('open');
         overlay.classList.remove('open');
-
         filterBtn.focus();
     }
 
     filterBtn.addEventListener('click', openSidebar);
     closeBtn.addEventListener('click', closeSidebar);
     overlay.addEventListener('click', closeSidebar);
+
+    document.getElementById('searchForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        fetchAndRenderProducts();
+        closeSidebar();
+    });
+
+    const sortSelect = document.getElementById('browse-sort');
+    if (sortSelect) {
+        sortSelect.addEventListener('change', () => {
+            fetchAndRenderProducts();
+        });
+    }
+
+    const browseSearchInput = document.getElementById('browse-search-input');
+    const browseSearchBtn = document.getElementById('browse-search-btn');
+    const searchError = document.getElementById('browse-search-error');
+    const searchContainer = document.getElementById('browse-search-container');
+
+    if (browseSearchInput && browseSearchBtn) {
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialQ = urlParams.get('q');
+        if (initialQ) browseSearchInput.value = initialQ;
+
+        browseSearchInput.addEventListener('input', () => {
+            if (searchError) searchError.style.display = 'none';
+            if (searchContainer) searchContainer.classList.remove('error');
+        });
+
+        const executeInlineSearch = () => {
+            const keyword = browseSearchInput.value.trim();
+
+            if (!keyword) {
+                if (searchError) searchError.style.display = 'block';
+                if (searchContainer) searchContainer.classList.add('error');
+                setTimeout(() => { if (searchContainer) searchContainer.classList.remove('error'); }, 3000);
+                return;
+            }
+
+            if (searchError) searchError.style.display = 'none';
+            if (searchContainer) searchContainer.classList.remove('error');
+
+            const newUrl = new URL(window.location);
+            if (keyword) newUrl.searchParams.set('q', keyword);
+            else newUrl.searchParams.delete('q');
+            window.history.pushState({}, '', newUrl);
+
+            fetchAndRenderProducts();
+        };
+
+        browseSearchBtn.addEventListener('click', executeInlineSearch);
+        browseSearchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                executeInlineSearch();
+            }
+        });
+    }
 });

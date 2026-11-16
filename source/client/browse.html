@@ -34,15 +34,38 @@
 <!-- ================= 页面主体 ================= -->
 <div class="page-layout">
   <main class="main-content">
-    <!-- 工具栏（筛选按钮） -->
+    <!-- 工具栏（筛选按钮 + 内联搜索框） -->
     <div class="toolbar">
       <button class="filter-toggle-btn" id="filterToggleBtn">
         <i class="fas fa-sliders-h"></i> Filter
       </button>
+      <div class="sort-wrapper">
+        <label for="browse-sort" class="sort-label">Sort by:</label>
+        <select id="browse-sort" class="sort-select">
+          <option value="newest">Newest First</option>
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="inline-search-wrapper">
+        <div class="inline-search" id="browse-search-container">
+          <label for="browse-search-input" class="sr-only">Search in results</label>
+          <input type="text" id="browse-search-input" placeholder="Search in results...">
+          <button id="browse-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
+        </div>
+        <!-- 报错提示 -->
+        <span id="browse-search-error" class="inline-error-msg">Please enter a keyword.</span>
+      </div>
     </div>
 
     <!-- 右侧商品网格 -->
     <div class="product-grid" id="browse-product-grid"></div>
+
+    <!-- 底部提示容器，默认隐藏 -->
+    <div id="end-of-list" class="end-of-list" style="display: none;">
+      <i class="fas fa-check-circle"></i> You've reached the end of the list.
+    </div>
   </main>
 </div>
 
@@ -84,9 +107,21 @@
           <label for="department">Department</label>
           <select id="department" name="department_note">
             <option value="">Select a Department...</option>
-            <option value="comp">Department of Computing (COMP)</option>
-            <option value="math">Department of Applied Mathematics (AMA)</option>
-            <option value="eng">Faculty of Engineering (ENG)</option>
+            <option value="comp">[COMP] Department of Computing </option>
+            <option value="ama">[AMA] Department of Applied Mathematics </option>
+            <option value="eee">[EEE] Department of Electrical and Electronic Engineering </option>
+            <option value="me">[ME] Department of Mechanical Engineering </option>
+            <option value="best">[BEST] Department of Biomedical Engineering </option>
+            <option value="abct">[ABCT] Department of Applied Biology and Chemical Technology </option>
+            <option value="mm">[MM] Department of Management and Marketing </option>
+            <option value="af">[AF] School of Accounting and Finance </option>
+            <option value="cee">[CEE] Department of Civil and Environmental Engineering </option>
+            <option value="aae">[AAE] Department of Aeronautical and Aviation Engineering </option>
+            <option value="lsgi">[LSGI] Department of Land Surveying and Geo-Informatics </option>
+            <option value="apss">[APSS] Department of Applied Social Sciences </option>
+            <option value="sn">[SN] School of Nursing </option>
+            <option value="sd">[SD] School of Design </option>
+            <option value="shtm">[SHTM] School of Hotel and Tourism Management </option>
           </select>
         </div>
         <div class="form-row">

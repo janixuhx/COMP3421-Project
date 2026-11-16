@@ -24,3 +24,7 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# 忽略 IDEA 自动生成的数据库文件
+*.sqlite
+*.sqlite-journal

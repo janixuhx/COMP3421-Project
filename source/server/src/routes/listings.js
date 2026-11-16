@@ -155,9 +155,18 @@ router.get('/', (req, res) => {
     }
 
     if (req.query.q) {
-        where.push('(l.title LIKE ? OR l.description LIKE ?)');
+        where.push(`(
+            l.title LIKE ? OR 
+            l.description LIKE ? OR 
+            l.course_code LIKE ? OR 
+            l.department LIKE ? OR
+            l.condition LIKE ? OR 
+            l.format LIKE ? OR
+            l.major LIKE ?
+        )`);
         const like = `%${String(req.query.q).trim()}%`;
-        params.push(like, like);
+        // 动态生成 7 个 like
+        params.push(...Array(7).fill(like));
     }
 
     const sort = {

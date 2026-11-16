@@ -31,10 +31,10 @@
       <a href="dashboard.html">Dashboard</a>
     </nav>
     <div>
-      <a href="login.html" class="btn-login"><span>Return to Login</span></a>
+      <a href="login.html" class="btn-login" ><span>Login</span></a>
     </div>
   </header>
-  <!-- 欢迎横幅容器（默认隐藏） -->
+  <!-- 欢迎横幅 -->
   <div id="welcome-banner">
     <span id="banner-text">Welcome back!</span>
     <button id="banner-close" aria-label="Close">&times;</button>
@@ -47,14 +47,14 @@
     <div class="search-bar">
       <label for="search-input" class="sr-only">Search courses</label>
       <input id="search-input" type="text" placeholder="Search by course code, course title, or keywords...">
-      <button><i class="fas fa-search"></i> <a href="browse.html">Search</a></button>
+      <button type="button" id="search-btn"><i class="fas fa-search"></i> Search</button>
     </div>
+    <p id="search-error" style="display: none;">Please enter a keyword to search.</p>
   </section>
 
   <!-- 商品展示区 -->
   <main class="container">
     <h2 class="section-title">Latest Textbooks</h2>
-    <!-- 只保留这个空容器 -->
     <div class="grid" id="home-card-grid"></div>
   </main>
   <script src="js/api.js" defer></script>

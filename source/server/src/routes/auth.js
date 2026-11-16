@@ -105,7 +105,7 @@ router.post('/login', authLimiter, (req, res) => {
     const matches = bcrypt.compareSync(password, hash);
 
     if (!row || !matches) {
-        throw new ApiError(401, 'INVALID_CREDENTIALS', 'Student ID or password is incorrect');
+        throw new ApiError(401, 'INVALID_CREDENTIALS', 'NetID or password is incorrect');
     }
 
     res.json({ ok: true, data: { token: signToken(row), user: publicUser(row) } });

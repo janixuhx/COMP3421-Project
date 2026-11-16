@@ -16,7 +16,6 @@
 </head>
 <body>
 <div class="bg-wrap" aria-hidden="true">
-  <!-- 务必保留 muted 属性，否则浏览器会拦截自动播放 -->
   <video id="bgVideo" autoplay muted loop playsinline preload="auto">
     <source src="video/bg.mp4" type="video/mp4">
   </video>
@@ -60,51 +59,14 @@
           </div>
         </div>
         <a href="home.html" class="btn btn-outline-light mt-4 px-4 py-2 rounded-pill shadow-sm guest-btn"
-           style="font-weight: 500; ">
+           style="font-weight: 500; " onclick="clearSessionAndGo()">
           Just browsing? Explore as a Guest &rarr;
         </a>
       </div>
     </div>
   </div>
 <script src="js/api.js" defer></script>
-<script>
-  // 等待网页加载完毕
-  document.addEventListener('DOMContentLoaded', () => {
-    // 找到你的表单
-    const loginForm = document.querySelector('form');
-
-    // 监听表单的提交事件
-    loginForm.addEventListener('submit', async (e) => {
-      e.preventDefault(); // 阻止表单默认的刷新页面行为
-
-      // 获取输入框里的值 (对应你 HTML 里的 id)
-      const email = document.getElementById('idInput').value.trim();
-      const password = document.getElementById('passwordInput').value;
-
-      // 简单校验一下有没有填
-      if (!email || !password) {
-        alert("Please enter both Email/NetID and Password.");
-        return;
-      }
-
-      try {
-        // 🌟 核心代码：调用后端的登录接口
-        const data = await API.post('/auth/login', {
-          email: email,
-          password: password
-        });
-
-        API.setSession(data.token, data.user);
-        localStorage.setItem('just_logged_in', 'true');
-        window.location.href = 'home.html';
-
-      } catch (err) {
-        // 如果账号密码错了，后端会抛出错误，在这里弹窗提示
-        alert(err.message);
-      }
-    });
-  });
-</script>
+<script src="js/login.js" defer></script>
 </body>
 </html>
 

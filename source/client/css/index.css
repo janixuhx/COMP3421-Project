@@ -9,26 +9,20 @@ footer{
     padding:26px 24px 34px;
 }
 
-/* ================= 宣传页专属样式 ================= */
-/* 1. 首屏背景：与你登录页保持绝对一致 */
 body {
     background-size: cover;
     background-position: center;
     background-attachment: fixed;
 }
 
-/* 首屏的文字区域就不需要再写背景了 */
 .hero-section {
     min-height: 100vh;
-    /* 删掉之前的 background-image 相关的代码 */
 }
 
-/* 2. 文字阴影，让白色文字在复杂背景上更清晰 */
 .text-shadow-heavy {
     text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.5);
 }
 
-/* 3. 功能区卡片微调 */
 .feature-card {
     transition: transform 0.3s ease, box-shadow 0.3s ease;
 }

@@ -1,6 +1,5 @@
-// js/api.js — tiny wrapper around fetch. Do not duplicate this code per page.
 const API = {
-    base: '/api', // 注意：如果你前端和后端分开跑，这里可能需要改成 http://localhost:3000/api
+    base: '/api', // 如果前端和后端分开跑，这里需改成 http://localhost:3000/api
 
     token()  { return localStorage.getItem('cb_token'); },
     user()   { try { return JSON.parse(localStorage.getItem('cb_user') || 'null'); } catch { return null; } },
@@ -23,7 +22,7 @@ const API = {
         });
 
         const data = await res.json().catch(() => ({}));
-        if (res.status === 401) {            // session expired / not logged in
+        if (res.status === 401) {
             this.logout();
             location.href = 'login.html';
             throw new Error(data.error?.message || 'Not logged in');
@@ -39,7 +38,6 @@ const API = {
     upload(p, formData) { return this.call(p, { method: 'POST', body: formData, isForm: true }); },
 };
 
-// Call on every protected page to bounce guests to login.html
 function requireLogin() {
     if (!API.token()) { location.href = 'login.html'; return false; }
     return true;

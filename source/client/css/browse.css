@@ -1,9 +1,8 @@
-/* --- 侧边栏卡片 --- */
 .sidebar .search-panel-container {
     background: #fff;
     border-radius: 12px;
     padding: 24px;
-    box-shadow: 0 4px 20px rgba(0,0,0,0.05); /* 加一点阴影看起来不那么平 */
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
     width: 100%;
     box-sizing: border-box;
     margin: 0;
@@ -17,15 +16,12 @@
     box-sizing: border-box;
 }
 
-/* 搜索按钮占满整行 */
 .sidebar .btn-search-submit {
     width: 100%;
     padding: 12px;
     margin-top: 10px;
 }
 
-
-/* 1. 强制 Label 左对齐（解决 Department 居中的问题） */
 .sidebar .form-row > label {
     text-align: left !important;
     display: block;
@@ -33,18 +29,13 @@
     margin-bottom: 4px;
 }
 
-/* 4. 约束复选框大小，防止被拉伸 */
 .ms-option input[type="checkbox"] {
-    width: auto; /* 覆盖全局 input width: 100% 的影响 */
+    width: auto;
     height: auto;
     margin: 0 ;
-    flex-shrink: 0; /* 防止被挤压变形 */
+    flex-shrink: 0;
 }
 
-
-/* =========================================
-   1. 页面主布局 (不再需要左右分栏)
-   ========================================= */
 .page-layout {
     max-width: 1200px;
     margin: 40px auto;
@@ -54,7 +45,6 @@
     width: 100%;
 }
 
-/* 工具栏及筛选按钮 */
 .toolbar {
     margin-bottom: 20px;
     display: flex;
@@ -76,32 +66,26 @@
     color: #fff;
 }
 
-/* =========================================
-   2. 侧边栏（抽屉模式）
-   ========================================= */
 .sidebar {
     position: fixed;
     top: 0;
     left: 0;
     width: 340px;
     height: 100vh;
-    background: var(--color-bg, #f4f7f6); /* 使用全局底色 */
+    background: var(--color-bg, #f4f7f6);
     z-index: 1000;
     padding: 20px;
-    overflow-y: auto; /* 内容过多可滚动 */
+    overflow-y: auto;
     box-shadow: 4px 0 20px rgba(0,0,0,0.1);
 
-    /* 核心：默认移出屏幕左侧 */
     transform: translateX(-100%);
     transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 打开时的状态 */
 .sidebar.open {
     transform: translateX(0);
 }
 
-/* 关闭按钮 */
 .sidebar-close {
     position: absolute;
     top: 20px;
@@ -116,7 +100,6 @@
     color: #666;
 }
 
-/* 遮罩层 */
 .sidebar-overlay {
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
@@ -131,7 +114,6 @@
     visibility: visible;
 }
 
-/* CSS 部分 */
 .product-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -142,16 +124,15 @@
     border-radius: 10px;
     padding: 15px;
     border: 1px solid #e2e8f0;
-    transition: transform 0.2s ease, box-shadow 0.2s ease; /* 为悬停做准备 */
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 .product-card:hover {
-    transform: translateY(-5px); /* 借用 Lab 3 的悬停上浮效果 */
+    transform: translateY(-5px);
     box-shadow: 0 10px 20px rgba(0,0,0,0.1);
 }
 
-/* CSS 部分 (借用 Lab 5 思想) */
 .card-image-wrapper {
-    position: relative; /* 父相 */
+    position: relative;
     height: 180px;
     margin-bottom: 15px;
 }
@@ -159,7 +140,7 @@
     width: 100%; height: 100%; object-fit: cover; border-radius: 6px;
 }
 .status-tag {
-    position: absolute; /* 子绝 */
+    position: absolute;
     top: 10px; right: 10px;
     padding: 4px 10px;
     border-radius: 20px;
@@ -167,12 +148,8 @@
     font-weight: bold;
     color: #fff;
 }
-.image-tag-like-new { background-color: #22c55e; } /* 绿色 */
-.image-tag-handwritten { background-color: #a855f7; } /* 紫色 */
-
-/* =========================================
-   高级搜索面板 (Subject Search)
-   ========================================= */
+.image-tag-like-new { background-color: #22c55e; }
+.image-tag-handwritten { background-color: #a855f7; }
 
 .search-title {
     font-family: 'Playfair Display', serif;
@@ -193,17 +170,17 @@
     position: absolute; top: calc(100% + 4px); left: 0; right: 0;
     background: #fff; border: 1px solid #ccc; border-radius: 6px;
     box-shadow: 0 6px 16px rgba(0,0,0,.12); padding: 6px 0; max-height: 240px; overflow: auto;
-    width: 100%; /* 宽度严格等于父级 */
+    width: 100%;
     box-sizing: border-box;
-    z-index: 99; /* 确保浮在上面 */
+    z-index: 99;
 }
 .ms-option {
     display: flex; align-items: center; gap: 8px;
     cursor: pointer;
-    flex-direction: row; /* 强制横向排列 */
-    justify-content: flex-start; /* 靠左对齐 */
+    flex-direction: row;
+    justify-content: flex-start;
     padding: 10px 12px;
-    white-space: nowrap; /* 文字绝不换行 */
+    white-space: nowrap;
     width: 100%;
     box-sizing: border-box;
 }
@@ -211,29 +188,25 @@
 .ms-actions {
     display: flex; justify-content: space-between; gap: 8px;
     border-top: 1px solid #eee;
-    flex-wrap: nowrap; /* 按钮不换行 */
+    flex-wrap: nowrap;
     padding: 10px 12px;
 }
 .ms-actions button {
     background: none; border: none; color: #2563eb; cursor: pointer; font: inherit;
-    white-space: nowrap; /* 按钮文字不换行 */
+    white-space: nowrap;
     padding: 0;
     font-size: 13px;
 }
 
-
-/* =========================================
-   搜索模式 Tab 切换
-   ========================================= */
 .search-mode-tabs {
     display: flex;
-    margin: 0 0 25px 0;      /* fieldset 默认有 margin，归零后保留底部间距 */
-    padding: 0 0 15px 0;     /* fieldset 默认有 padding，归零后保留底部 padding */
-    border: 0;               /* 去掉 fieldset 默认边框 */
+    margin: 0 0 25px 0;
+    padding: 0 0 15px 0;
+    border: 0;
     border-bottom: 1px solid #e2e8f0;
     flex-wrap: nowrap;
     gap: 10px;
-    min-width: 0;            /* fieldset 默认 min-width: min-content，会撑破 flex，必须加 */
+    min-width: 0;
 }
 .search-mode-tabs {
     display: flex;
@@ -252,7 +225,6 @@
     text-align: center;
 }
 
-/* 隐藏原生 radio，但不让它消失，保证能聚焦和点击 */
 .mode-tab input[type="radio"] {
     position: absolute;
     width: 1px;
@@ -275,24 +247,20 @@
     color: #1e4fa8;
 }
 
-/* 选中状态 */
 .mode-tab input:checked + span {
     background-color: #1e4fa8;
     color: #ffffff;
     box-shadow: 0 4px 12px rgba(30, 79, 168, 0.2);
 }
 
-/* 键盘聚焦时的蓝色外框 */
 .mode-tab input:focus-visible + span {
     outline: 2px solid #1e4fa8;
     outline-offset: 2px;
 }
 
-
-/* 表单行：左边标签，右边输入框 */
 .form-row {
     display: flex;
-    flex-direction: column; /* 上下排列 */
+    flex-direction: column;
     align-items: stretch;
     gap: 8px;
     margin-bottom: 16px;
@@ -300,7 +268,7 @@
 
 .form-row input[type="text"],
 .form-row select {
-    flex: 1; /* 右侧输入框占满剩余空间 */
+    flex: 1;
     padding: 10px 15px;
     border: 1px solid #cbd5e1;
     border-radius: 6px;
@@ -309,7 +277,6 @@
     background: #f8fafc;
 }
 
-/* 借用 Lab 4 的焦点状态 */
 .form-row input[type="text"]:focus,
 .form-row select:focus {
     outline: none;
@@ -318,7 +285,6 @@
     background: #fff;
 }
 
-/* 按钮区域居右 */
 .form-actions {
     text-align: right;
     margin-top: 25px;
@@ -337,35 +303,32 @@
 }
 
 .btn-search-submit:hover {
-    background-color: #0066ff; /* Hover 时变成深红色 */
+    background-color: #0066ff;
 }
 
-/* =========================================
-   修复商品卡片底部（价格与卖家）的间距
-   ========================================= */
 .card-footer {
     display: flex;
-    justify-content: space-between; /* 关键：让价格和卖家分居左右两端 */
-    align-items: center; /* 垂直居中对齐 */
-    margin-top: 10px; /* 和上方标题拉开一点距离 */
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
 }
 
 .card-footer .price {
     font-weight: 700;
-    color: #153a7a; /* 保持 layout.css 里的深蓝色 */
+    color: #153a7a;
 }
 
 .card-footer .seller {
     display: flex;
     align-items: center;
-    gap: 5px; /* 关键：给用户图标和名字之间加一点空隙 */
+    gap: 5px;
     font-size: 0.85rem;
     color: #64748b;
 }
 
 @media (max-width: 900px) {
     .page-layout {
-        grid-template-columns: 1fr; /* 变单列 */
+        grid-template-columns: 1fr;
     }
     .sidebar .search-panel-container {
         margin-bottom: 20px;

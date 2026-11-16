@@ -63,6 +63,9 @@ let baseListings = [
 
 // 从 localStorage 中读取刚才在 post_item.html 发布的数据
 let tempListings = JSON.parse(localStorage.getItem("tempListings")) || [];
+if (tempListings.length > 0) {
+    localStorage.removeItem("tempListings"); // 👈 读取后立刻清空，防止重复加载
+}
 
 // 合并数据：基础数据 + 用户新发布的
 let listingsData = [...baseListings, ...tempListings];
@@ -317,7 +320,6 @@ listingsContainer.addEventListener("click", function (e) {
 
         // 替换原生 confirm
         showConfirm("Delete this listing?", function () {
-            const removed = listingsData.splice(index, 1)[0];
             if (editingListingId === id) editingListingId = null;
             renderAll();
         });
@@ -371,7 +373,6 @@ wantedContainer.addEventListener("click", function (e) {
     }
     if (e.target.matches(".btn-delete")) {
         showConfirm("Delete this wanted post?", function () {
-            const removed = wantedData.splice(index, 1)[0];
             if (editingWantedId === id) editingWantedId = null;
             renderAll();
         });

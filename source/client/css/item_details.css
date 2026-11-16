@@ -1,0 +1,171 @@
+/* =========================================
+   Item Detail 页面专属样式
+   ========================================= */
+
+/* 面包屑导航 */
+.breadcrumb {
+    margin-top: 20px;
+    margin-bottom: 25px;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+.breadcrumb a {
+    color: #1e4fa8;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+.breadcrumb a:hover { text-decoration: underline; }
+.breadcrumb .separator { margin: 0 8px; color: #cbd5e1; }
+.breadcrumb .current { color: #2b3440; font-weight: 600; }
+
+/* 详情主卡片 */
+.detail-card {
+    display: flex;
+    gap: 40px;
+    background: #fff;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    margin-bottom: 50px;
+}
+
+/* 左列：图片区 */
+.detail-image-section {
+    flex: 1;
+    max-width: 500px;
+}
+.main-image {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f1f5f9;
+    border: 1px solid #e2e8f0;
+}
+.main-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 右列：信息区 */
+.detail-info-section {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+}
+
+.info-header {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+.course-badge {
+    background: #e0e7ff;
+    color: #1e4fa8;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+.status-tag {
+    background: #22c55e;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.item-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: #1e293b;
+    line-height: 1.3;
+    margin-bottom: 15px;
+}
+
+.price-container {
+    color: #153a7a;
+    margin-bottom: 25px;
+}
+.price-container .currency { font-size: 1.5rem; font-weight: 700; vertical-align: top;}
+.price-container .price { font-size: 3rem; font-weight: 700; line-height: 1;}
+
+/* 卖家卡片 */
+.seller-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 25px;
+}
+.seller-avatar {
+    width: 48px;
+    height: 48px;
+    background: #cbd5e1;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.2rem;
+}
+.seller-info { display: flex; flex-direction: column; }
+.seller-name { font-weight: 600; color: #1e293b; }
+.seller-dept { font-size: 0.85rem; color: #64748b; }
+.seller-contact {
+    font-size: 0.8rem;
+    color: #1e4fa8;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* 描述 */
+.item-description { margin-bottom: 30px; flex: 1; }
+.item-description h3 { font-size: 1.1rem; color: #2b3440; margin-bottom: 10px; }
+.item-description p { color: #475569; line-height: 1.7; font-size: 0.95rem; white-space: pre-line; }
+
+/* 操作按钮 */
+.action-buttons {
+    display: flex;
+    margin-top: auto;
+}
+.action-buttons .btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 24px;
+    font-size: 1.05rem;
+    border-radius: 8px;
+    width: 100%; /* 铺满整行 */
+    transition: all 0.3s ease;
+}
+.action-buttons .btn-save.saved {
+    color: #e74c3c;
+    border-color: #e74c3c;
+    background: #fff0f0;
+}
+
+
+/* 推荐区 */
+.related-items { margin-top: 40px; }
+
+/* 响应式 */
+@media (max-width: 900px) {
+    .detail-card {
+        flex-direction: column;
+        padding: 20px;
+    }
+    .detail-image-section { max-width: 100%; }
+    .item-title { font-size: 1.6rem; }
+    .action-buttons { flex-direction: column; }
+}

@@ -12,7 +12,7 @@
 }
 
 .sidebar select,
-.sidebar input{
+.sidebar input:not([type="checkbox"]):not([type="radio"]) {
     width: 100%;
     box-sizing: border-box;
 }
@@ -207,7 +207,7 @@
     width: 100%;
     box-sizing: border-box;
 }
-.ms-option:hover { background: #f5f5f5; width: 100%; box-sizing: border-box; }
+.ms-option:hover { background: #f5f5f5; }
 .ms-actions {
     display: flex; justify-content: space-between; gap: 8px;
     border-top: 1px solid #eee;
@@ -227,40 +227,65 @@
    ========================================= */
 .search-mode-tabs {
     display: flex;
-    margin-bottom: 25px;
-    padding-bottom: 15px;
+    margin: 0 0 25px 0;      /* fieldset 默认有 margin，归零后保留底部间距 */
+    padding: 0 0 15px 0;     /* fieldset 默认有 padding，归零后保留底部 padding */
+    border: 0;               /* 去掉 fieldset 默认边框 */
     border-bottom: 1px solid #e2e8f0;
     flex-wrap: nowrap;
     gap: 10px;
+    min-width: 0;            /* fieldset 默认 min-width: min-content，会撑破 flex，必须加 */
+}
+.search-mode-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    border-top: 0; border-left: 0; border-right: 0;
+    min-width: 0;
 }
 
 .mode-tab {
-    background: transparent;
-    border: none;
-    font-weight: 600;
-    color: #64748b; /* 默认未选中的灰色 */
+    flex: 1;
+    position: relative;
     cursor: pointer;
-    transition: all 0.3s ease;
-    flex: 1; /* 平分宽度 */
-    padding: 10px 5px;
-    white-space: nowrap; /* 文字不换行 */
-    font-size: 14px;
-    border-radius: 6px;
     text-align: center;
 }
 
-/* 悬停时的效果 */
-.mode-tab:hover {
+/* 隐藏原生 radio，但不让它消失，保证能聚焦和点击 */
+.mode-tab input[type="radio"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    margin: 0;
+}
+
+.mode-tab > span {
+    display: block;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    color: #64748b;
+    transition: all 0.3s ease;
+}
+
+.mode-tab:hover > span {
     background: #f1f5f9;
     color: #1e4fa8;
 }
 
-/* 选中时的效果：背景变深，字体变大变白 */
-.mode-tab.active {
-    background-color: #1e4fa8; /* 主色调 */
+/* 选中状态 */
+.mode-tab input:checked + span {
+    background-color: #1e4fa8;
     color: #ffffff;
-    font-size: 1.05rem; /* 字体稍微放大 */
-    box-shadow: 0 4px 12px rgba(30, 79, 168, 0.2); /* 加一点阴影更立体 */
+    box-shadow: 0 4px 12px rgba(30, 79, 168, 0.2);
+}
+
+/* 键盘聚焦时的蓝色外框 */
+.mode-tab input:focus-visible + span {
+    outline: 2px solid #1e4fa8;
+    outline-offset: 2px;
 }
 
 
@@ -271,14 +296,6 @@
     align-items: stretch;
     gap: 8px;
     margin-bottom: 16px;
-}
-
-.form-row label {
-    width: 160px; /* 固定左侧标签宽度，保证对齐 */
-    font-weight: 600;
-    color: #56637a;
-    text-align: right;
-    margin-right: 20px;
 }
 
 .form-row input[type="text"],

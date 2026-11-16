@@ -7,15 +7,14 @@
   <title>CampusBookHub - Home</title>
   <meta name="description" content="CampusBookHub is a platform for PolyU students to easily buy and sell second-hand textbooks and study notes.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/bootstrap-lite.css">
   <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 </head>
 
@@ -35,6 +34,11 @@
       <a href="login.html" class="btn-login"><span>Return to Login</span></a>
     </div>
   </header>
+  <!-- 欢迎横幅容器（默认隐藏） -->
+  <div id="welcome-banner">
+    <span id="banner-text">Welcome back!</span>
+    <button id="banner-close" aria-label="Close">&times;</button>
+  </div>
 
   <!-- Hero 搜索区 -->
   <section class="hero">
@@ -53,7 +57,7 @@
     <!-- 只保留这个空容器 -->
     <div class="grid" id="home-card-grid"></div>
   </main>
-
+  <script src="js/api.js" defer></script>
   <script src="js/main.js" defer></script>
   <script src="js/home.js" defer></script>
 </body>

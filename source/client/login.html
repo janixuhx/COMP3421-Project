@@ -6,8 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/tokens.css">
-  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/bootstrap-lite.css">
+  <link rel="stylesheet" href="css/portal.css">
   <link rel="stylesheet" href="css/login.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -40,8 +41,8 @@
             </h2>
             <form>
               <div class="mb-3">
-                <label for="emailInput" class="form-label custom-label">Email</label>
-                <input type="email" class="form-control" id="emailInput" placeholder="NetID">
+                <label for="idInput" class="form-label custom-label">Email</label>
+                <input type="text" class="form-control" id="idInput" placeholder="NetID">
               </div>
               <div class="mb-3">
                 <label for="passwordInput" class="form-label custom-label">Password</label>
@@ -65,6 +66,45 @@
       </div>
     </div>
   </div>
+<script src="js/api.js" defer></script>
+<script>
+  // 等待网页加载完毕
+  document.addEventListener('DOMContentLoaded', () => {
+    // 找到你的表单
+    const loginForm = document.querySelector('form');
+
+    // 监听表单的提交事件
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault(); // 阻止表单默认的刷新页面行为
+
+      // 获取输入框里的值 (对应你 HTML 里的 id)
+      const email = document.getElementById('idInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+
+      // 简单校验一下有没有填
+      if (!email || !password) {
+        alert("Please enter both Email/NetID and Password.");
+        return;
+      }
+
+      try {
+        // 🌟 核心代码：调用后端的登录接口
+        const data = await API.post('/auth/login', {
+          email: email,
+          password: password
+        });
+
+        API.setSession(data.token, data.user);
+        localStorage.setItem('just_logged_in', 'true');
+        window.location.href = 'home.html';
+
+      } catch (err) {
+        // 如果账号密码错了，后端会抛出错误，在这里弹窗提示
+        alert(err.message);
+      }
+    });
+  });
+</script>
 </body>
 </html>
 

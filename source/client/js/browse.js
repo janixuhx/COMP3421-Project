@@ -1,27 +1,24 @@
-// 1. 搜索模式 Tab 切换逻辑
-const modeTabs = document.querySelectorAll('.mode-tab');
-const textbookFields = document.getElementById('textbook-fields');
-const noteFields = document.getElementById('note-fields');
+// 1. 搜索模式切换逻辑（radio）
+document.querySelectorAll('input[name="searchMode"]').forEach(radio => {
+    radio.addEventListener('change', (e) => {
+        const isExact = e.target.value === 'exact';
 
-modeTabs.forEach(tab => {
-    tab.addEventListener('click', function(e) {
-        modeTabs.forEach(t => t.classList.remove('active'));
-        e.target.classList.add('active');
+        document.getElementById('textbook-fields').hidden = !isExact;
+        document.getElementById('note-fields').hidden = isExact;
 
-        const currentMode = e.target.getAttribute('data-mode');
-
-        if (currentMode === 'exact') {
-            textbookFields.style.display = 'block';
-            noteFields.style.display = 'none';
-            // 切回教材模式时，清空笔记的选项
+        // 保留原来的「切换时清空另一侧 department」逻辑
+        if (isExact) {
             document.getElementById('department').value = '';
-        } else if (currentMode === 'fuzzy') {
-            textbookFields.style.display = 'none';
-            noteFields.style.display = 'block';
-            // 切回笔记模式时，清空教材的选项 (ID 已更新)
+        } else {
             document.getElementById('department-textbook').value = '';
         }
     });
+    const label = radio.closest('.mode-tab');
+    if (label) {
+        label.addEventListener('click', () => {
+            radio.focus();
+        });
+    }
 });
 
 // 2. 通用多选框组件初始化函数
@@ -111,11 +108,23 @@ document.addEventListener('DOMContentLoaded', () => {
     function openSidebar() {
         sidebar.classList.add('open');
         overlay.classList.add('open');
+
+        // 🔑 新增：侧边栏打开后，自动把焦点放到当前选中的单选框上
+        // 注意：加一个极短的延迟（50ms）是为了配合滑出动画，体验更顺滑
+        setTimeout(() => {
+            const checkedRadio = document.querySelector('input[name="searchMode"]:checked');
+            if (checkedRadio) {
+                checkedRadio.focus();
+            }
+        }, 50);
     }
 
     function closeSidebar() {
         sidebar.classList.remove('open');
         overlay.classList.remove('open');
+
+        // 🔑 新增：关闭时，把焦点还给外面的 Filter 按钮
+        openBtn.focus();
     }
 
     // 绑定点击事件

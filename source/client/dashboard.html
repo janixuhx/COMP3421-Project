@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title> test CampusBookHub - Dashboard</title>
+    <title> CampusBookHub - Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%230a2531'/%3E%3Crect%20x='5'%20y='19.4'%20width='22'%20height='5.6'%20rx='1'%20fill='%23134a60'/%3E%3Crect%20x='7'%20y='13.4'%20width='20'%20height='5.6'%20rx='1'%20fill='%23a8cfe0'/%3E%3Crect%20x='18.6'%20y='13.4'%20width='2.8'%20height='9.2'%20rx='0.7'%20fill='%23e3c39b'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="css/tokens.css">
-    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/dashboard.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +26,7 @@
         <a href="wanted_board.html">Wanted Board</a>
         <a href="dashboard.html" class="active">Dashboard</a>
     </nav>
-    <div class="header-right header">
+    <div class="header-right">
         <div class="notification-icon" onclick="switchTab('notifications')">
             🔔 <span class="badge" id="notif-badge">1</span>
         </div>
@@ -175,7 +175,7 @@
         </div>
     </div>
 </div>
-
+<script src="js/api.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/dashboard.js" defer></script>
 </body>

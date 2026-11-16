@@ -88,3 +88,42 @@ function renderHomeCards() {
 
 // 5. 执行渲染
 renderHomeCards();
+
+// ==========================================
+// 欢迎横幅逻辑
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    // 1. 检查暗号：是不是刚刚从登录页跳过来的？
+    if (localStorage.getItem('just_logged_in') === 'true') {
+
+        // 2. 从 api.js 缓存里拿到用户信息
+        const user = API.user();
+
+        if (user) {
+            const banner = document.getElementById('welcome-banner');
+            const bannerText = document.getElementById('banner-text');
+            const closeBtn = document.getElementById('banner-close');
+
+            // 设置文字
+            bannerText.textContent = `Welcome back, ${user.name}! 👋`;
+
+            // 延迟一点点触发滑入动画 (等 DOM 渲染完)
+            setTimeout(() => {
+                banner.classList.add('show');
+            }, 100);
+
+            // 3. 点击关闭按钮隐藏横幅
+            closeBtn.addEventListener('click', () => {
+                banner.classList.remove('show');
+            });
+
+            // 4. 5秒后自动滑出消失
+            setTimeout(() => {
+                banner.classList.remove('show');
+            }, 5000);
+        }
+
+        // 5. 用完暗号立刻销毁，防止刷新页面还一直弹
+        localStorage.removeItem('just_logged_in');
+    }
+});

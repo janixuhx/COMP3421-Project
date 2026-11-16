@@ -1,0 +1,47 @@
+/* portal.css - 门面（宣传/登录）专属公共样式 */
+
+/* 1. 专属设计令牌（不污染 tokens.css） */
+:root {
+    --abyss: #04131c;
+    --deep: #0a2531;
+    --teal: #134a60;
+    --glow: #a8cfe0;
+    --foam: #eef6f9;
+    --sand: #e3c39b;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    --sans: "PingFang SC", "HarmonyOS Sans SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+
+/* 2. 全局背景重置 */
+html { -webkit-text-size-adjust: 100%; }
+body {
+    color: var(--foam);
+    font-family: var(--sans), serif;
+    -webkit-font-smoothing: antialiased;
+    background-size: cover;
+}
+
+/* 3. 视频背景 */
+.bg-wrap { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--abyss); }
+.bg-wrap video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bg-shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(4,19,28,.42) 0%, rgba(4,19,28,.08) 34%, rgba(4,19,28,.14) 62%, rgba(4,19,28,.62) 100%),
+    linear-gradient(90deg, rgba(4,19,28,.38) 0%, rgba(4,19,28,.04) 52%, rgba(4,19,28,0) 78%);
+}
+
+/* 4. 公共组件：大字体、透明按钮 */
+.chicle-regular { font-family: "Chicle", cursive; font-weight: 400; font-style: normal; }
+.guest-btn {
+    font-weight: 500;
+    color: #f8f9fa;
+    background-color: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.25s ease, backdrop-filter 0.25s ease, border-color 0.25s ease;
+}
+.btn.guest-btn:hover {
+    color: #ffffff;
+    border-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px) brightness(1.2);
+}

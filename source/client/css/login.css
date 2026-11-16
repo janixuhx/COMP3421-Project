@@ -1,275 +1,31 @@
-.chicle-regular {
-    font-family: "Chicle", cursive;
-    font-weight: 400;
-    font-style: normal;
-}
-
-.guest-btn {
-    font-weight: 500;
-    color: #f8f9fa;
-    background-color: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(8px);
-    transition: background-color 0.25s ease,
-    backdrop-filter 0.25s ease,
-    border-color 0.25s ease;
-}
-
-
-.btn.guest-btn:hover {
-    color: #ffffff;
-    border-color: #ffffff;
-    /* 悬停时稍微提高一点亮度，或者完全透明 */
-    background-color: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(8px) brightness(1.2);
-}
-
-
-body {
-    /* 把原本写在 hero-section 里的背景图移到这里 */
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-}
-/* 1. 毛玻璃卡片：降低背景透明度，加深模糊，边框变淡 */
+/* ========== 以下代码放入 css/login.css ========== */
 .glass-card {
-    /* 背景透明度从 0.2 降到 0.08，让它更透 */
     background: rgba(255, 255, 255, 0.08);
-
-    /* 增加模糊度，防止背后的视频画面太清晰干扰文字阅读 */
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-
-    /* 边框也稍微变透一点，0.3 看起来更高级自然 */
     border: 1px solid rgba(255, 255, 255, 0.3);
-
-    /* 可选：加一点极弱的阴影，让卡片和背景有一点层次感 */
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
 }
+
 .form-label.custom-label {
-    color: #ffffff; /* 纯白色 */
-    font-weight: 600; /* 加粗 */
-    letter-spacing: 0.5px; /* 字间距稍微拉开一点，更有质感 */
-    /* 增加一层暗色阴影，在透光的毛玻璃上非常管用 */
+    color: #ffffff;
+    font-weight: 600;
+    letter-spacing: 0.5px;
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.8), 0 0 5px rgba(0, 0, 0, 0.5);
     margin-bottom: 0.5rem;
 }
+
 .btn-ocean {
-    background-color: rgba(13, 202, 240, 0.7); /* 亮青色 */
+    background-color: rgba(13, 202, 240, 0.7);
     border: 1px solid #0dcaf0;
-    color: rgb(255, 255, 255); /* 深色文字更清晰 */
+    color: rgb(255, 255, 255);
     font-weight: 700;
     transition: all 0.3s ease;
 }
+
 .btn-ocean:hover {
     background-color: #31d2f2;
     border-color: #31d2f2;
     color: #04131c;
-    box-shadow: 0 0 15px rgba(13, 202, 240, 0.4); /* 加一点荧光泛光 */
-}
-:root{
-    --abyss:#04131c;
-    --deep:#0a2531;
-    --teal:#134a60;
-    --glow:#a8cfe0;
-    --foam:#eef6f9;
-    --sand:#e3c39b;
-    --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
-    --sans:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
-}
-html{-webkit-text-size-adjust:100%}
-body{
-    background:var(--abyss);
-    color:var(--foam);
-    font-family: var(--sans), serif;
-    -webkit-font-smoothing:antialiased;
-}
-
-.bg-wrap{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--abyss)}
-.bg-wrap video{
-    width:100%;height:100%;
-    object-fit:cover;
-    display:block;
-}
-.bg-shade{
-    position:absolute;inset:0;
-    background:
-            linear-gradient(180deg,rgba(4,19,28,.42) 0%,rgba(4,19,28,.08) 34%,rgba(4,19,28,.14) 62%,rgba(4,19,28,.62) 100%),
-            linear-gradient(90deg,rgba(4,19,28,.38) 0%,rgba(4,19,28,.04) 52%,rgba(4,19,28,0) 78%);
-}
-
-
-/* ===== 首屏 ===== */
-.hero{
-    position:relative;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    padding:88px 24px 72px;
-    max-width:1180px;
-    margin:0 auto;
-}
-.mark{
-    position:absolute;
-    top:32px;left:24px;
-    display:flex;align-items:center;gap:10px;
-    font-size:13px;
-    letter-spacing:.18em;
-    color:rgba(238,246,249,.62);
-}
-.mark i{
-    display:block;width:18px;height:1px;
-    background:var(--sand);
-}
-
-.hero-inner{max-width:600px}
-h1{
-    font-family: var(--serif), serif;
-    font-weight:600;
-    font-size:clamp(32px,7.2vw,68px);
-    line-height:1.26;
-    letter-spacing:.01em;
-    margin:0 0 26px;
-    text-wrap:balance;
-    text-shadow:0 2px 30px rgba(4,19,28,.55);
-}
-h1 em{
-    font-style:normal;
-    color:var(--glow);
-}
-.lede{
-    font-size:clamp(14px,3.6vw,16px);
-    line-height:2;
-    color:rgba(238,246,249,.76);
-    margin:0 0 40px;
-    max-width:22em;
-}
-
-.acts{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
-.dive{
-    appearance:none;
-    border:0;
-    background:none;
-    padding:8px 0;
-    color:var(--foam);
-    font-family: var(--sans), serif;
-    font-size:15px;
-    letter-spacing:.08em;
-    cursor:pointer;
-    position:relative;
-}
-.dive::after{
-    content:"";
-    position:absolute;left:0;right:0;bottom:0;
-    height:1px;
-    background:rgba(238,246,249,.35);
-    transform-origin:left;
-    transition:transform .35s ease,background .35s ease;
-}
-.dive:hover::after{background:var(--sand);transform:scaleX(1.06)}
-.dive:focus-visible{outline:2px solid var(--glow);outline-offset:6px;border-radius:2px}
-
-.toggle{
-    display:inline-flex;align-items:center;gap:9px;
-    appearance:none;
-    background:rgba(4,19,28,.42);
-    border:1px solid rgba(168,207,224,.32);
-    border-radius:999px;
-    color:rgba(238,246,249,.82);
-    padding:10px 16px 10px 13px;
-    min-height:44px;
-    font-family: var(--sans), serif;
-    font-size:13px;
-    letter-spacing:.06em;
-    cursor:pointer;
-    transition:border-color .3s ease,background .3s ease,color .3s ease;
-}
-.toggle:hover{border-color:rgba(168,207,224,.62);color:var(--foam)}
-.toggle:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
-.toggle svg{width:14px;height:14px;flex:0 0 auto}
-
-.cue{
-    position:absolute;
-    left:24px;bottom:34px;
-    display:flex;align-items:center;gap:12px;
-    color:rgba(238,246,249,.4);
-    font-size:11px;
-    letter-spacing:.2em;
-}
-.cue span{display:block;width:1px;height:46px;background:linear-gradient(180deg,transparent,rgba(168,207,224,.6))}
-
-/* ===== 第二节 ===== */
-.band{
-    background:
-            linear-gradient(180deg,rgba(4,19,28,.9),rgba(7,32,43,.94));
-    border-top:1px solid rgba(168,207,224,.14);
-}
-.band-in{
-    max-width:1180px;
-    margin:0 auto;
-    padding:clamp(64px,11vw,120px) 24px clamp(72px,12vw,130px);
-}
-.band h2{
-    font-family: var(--serif), serif;
-    font-weight:600;
-    font-size:clamp(22px,5vw,32px);
-    line-height:1.5;
-    margin:0 0 14px;
-    letter-spacing:.02em;
-}
-.band p.intro{
-    font-size:14px;
-    line-height:1.95;
-    color:rgba(238,246,249,.62);
-    margin:0 0 52px;
-    max-width:30em;
-}
-.cols{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:34px;
-}
-@media (min-width:760px){
-    .cols{grid-template-columns:repeat(3,1fr);gap:44px}
-}
-.col{min-width:0}
-.col h3{
-    display:flex;align-items:center;gap:10px;
-    font-family: var(--sans), serif;
-    font-size:13px;
-    font-weight:600;
-    letter-spacing:.14em;
-    color:var(--glow);
-    margin:0 0 14px;
-}
-.col h3::before{
-    content:"";width:14px;height:1px;background:var(--sand);flex:0 0 auto;
-}
-.col p{
-    font-size:14px;
-    line-height:1.95;
-    color:rgba(238,246,249,.76);
-    margin:0;
-}
-.col p b{
-    font-weight:600;
-    color:var(--foam);
-    font-variant-numeric:tabular-nums;
-}
-
-footer{
-    border-top:1px solid rgba(168,207,224,.12);
-    padding:26px 24px 34px;
-}
-.foot-in{
-    max-width:1180px;margin:0 auto;
-    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
-    font-size:12px;
-    letter-spacing:.06em;
-    color:rgba(238,246,249,.4);
-}
-
-@media (prefers-reduced-motion:reduce){
-    .dive::after{transition:none}
-    .toggle{transition:none}
+    box-shadow: 0 0 15px rgba(13, 202, 240, 0.4);
 }

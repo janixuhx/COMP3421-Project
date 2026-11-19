@@ -95,10 +95,40 @@
           <label for="department-textbook">Department</label>
           <select id="department-textbook" name="department_textbook">
             <option value="">Select a Department...</option>
-            <option value="comp">Department of Computing (COMP)</option>
-            <option value="math">Department of Applied Mathematics (AMA)</option>
-            <option value="eng">Faculty of Engineering (ENG)</option>
+            <option value="comp">[COMP] Department of Computing </option>
+            <option value="ama">[AMA] Department of Applied Mathematics </option>
+            <option value="eee">[EEE] Department of Electrical and Electronic Engineering </option>
+            <option value="me">[ME] Department of Mechanical Engineering </option>
+            <option value="best">[BEST] Department of Biomedical Engineering </option>
+            <option value="abct">[ABCT] Department of Applied Biology and Chemical Technology </option>
+            <option value="mm">[MM] Department of Management and Marketing </option>
+            <option value="af">[AF] School of Accounting and Finance </option>
+            <option value="cee">[CEE] Department of Civil and Environmental Engineering </option>
+            <option value="aae">[AAE] Department of Aeronautical and Aviation Engineering </option>
+            <option value="lsgi">[LSGI] Department of Land Surveying and Geo-Informatics </option>
+            <option value="apss">[APSS] Department of Applied Social Sciences </option>
+            <option value="sn">[SN] School of Nursing </option>
+            <option value="sd">[SD] School of Design </option>
+            <option value="shtm">[SHTM] School of Hotel and Tourism Management </option>
           </select>
+        </div>
+        <div class="form-row">
+          <label id="condition-label">Condition</label>
+          <div class="multi-select" id="condition-select">
+            <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="condition-label">
+              <span class="ms-summary">Any Condition</span>
+              <span class="ms-arrow">▾</span>
+            </button>
+            <div class="ms-panel" hidden>
+              <label class="ms-option"><input type="checkbox" name="condition" value="new"> Brand New</label>
+              <label class="ms-option"><input type="checkbox" name="condition" value="like-new"> Like New</label>
+              <label class="ms-option"><input type="checkbox" name="condition" value="used"> Used</label>
+              <div class="ms-actions">
+                <button type="button" data-action="clear">Clear</button>
+                <button type="button" data-action="all">Select All</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
       <!-- 笔记区块 -->
@@ -142,20 +172,17 @@
             </div>
           </div>
         </div>
-      </div>
-      <!-- 共通选项 -->
-      <div class="search-fields-group">
         <div class="form-row">
-          <label id="condition-label">Condition</label>
-          <div class="multi-select" id="condition-select">
-            <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="condition-label">
-              <span class="ms-summary">Any Condition</span>
+          <label id="language-label">Language</label>
+          <div class="multi-select" id="language-select">
+            <button type="button" class="ms-toggle" aria-haspopup="true" aria-expanded="false" aria-labelledby="language-label">
+              <span class="ms-summary">Any Language</span>
               <span class="ms-arrow">▾</span>
             </button>
             <div class="ms-panel" hidden>
-              <label class="ms-option"><input type="checkbox" name="condition" value="new"> Brand New</label>
-              <label class="ms-option"><input type="checkbox" name="condition" value="like-new"> Like New</label>
-              <label class="ms-option"><input type="checkbox" name="condition" value="used"> Used</label>
+              <label class="ms-option"><input type="checkbox" name="language" value="en"> English </label>
+              <label class="ms-option"><input type="checkbox" name="language" value="zh"> Chinese </label>
+              <label class="ms-option"><input type="checkbox" name="language" value="bilingual"> Bilingual </label>
               <div class="ms-actions">
                 <button type="button" data-action="clear">Clear</button>
                 <button type="button" data-action="all">Select All</button>

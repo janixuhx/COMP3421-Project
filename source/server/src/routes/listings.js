@@ -20,24 +20,27 @@ const matching = require('../services/matching');
 const router = express.Router();
 
 const LISTING_SELECT = `
-    SELECT l.*, u.name AS seller_name
-      FROM listings l
-      JOIN users u ON u.id = l.seller_id
+    SELECT l.*, u.name AS seller_name, u.email AS seller_email, u.department AS seller_department
+    FROM listings l
+             JOIN users u ON u.id = l.seller_id
 `;
 
 const getById = db.prepare(`${LISTING_SELECT} WHERE l.id = ?`);
+
 const insert = db.prepare(
     `INSERT INTO listings
-        (seller_id, type, title, course_code, department, major, condition, format,
+        (seller_id, type, title, course_code, department, major, condition, format, language,
          price, description, image_path)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
 );
+
 const update = db.prepare(
     `UPDATE listings
-        SET title = ?, course_code = ?, department = ?, major = ?, condition = ?, format = ?,
+        SET title = ?, course_code = ?, department = ?, major = ?, condition = ?, format = ?, language = ?,
             price = ?, description = ?, image_path = ?, status = ?, updated_at = datetime('now')
       WHERE id = ?`
 );
+
 const touch = db.prepare("UPDATE listings SET status = ?, updated_at = datetime('now') WHERE id = ?");
 const mine = db.prepare(`${LISTING_SELECT} WHERE l.seller_id = ? ORDER BY l.created_at DESC`);
 
@@ -61,21 +64,34 @@ function parseListingInput(body, existing) {
 
     let condition = null;
     let format = null;
+    let language = null; // 👇 新增
 
     if (type === 'textbook') {
         condition = v.oneOf('condition', ['brand_new', 'like_new', 'used']);
         if (merged.format !== undefined && merged.format !== null && merged.format !== '') {
             v.fail('format', 'must be empty when type is textbook');
         }
+        // 教材不允许传 language
+        if (merged.language !== undefined && merged.language !== null && merged.language !== '') {
+            v.fail('language', 'must be empty when type is textbook');
+        }
     } else if (type === 'notes') {
         format = v.oneOf('format', ['handwritten', 'printed', 'digital']);
         if (merged.condition !== undefined && merged.condition !== null && merged.condition !== '') {
             v.fail('condition', 'must be empty when type is notes');
         }
+        // 👇 笔记允许传 language，如果传了则进行校验
+        if (merged.language !== undefined && merged.language !== null && merged.language !== '') {
+            language = v.oneOf('language', ['en', 'zh', 'bilingual']);
+        }
     }
 
     v.check();
-    return { type, title, courseCode, department, major: major || null, condition, format, price, description: description || null };
+    return {
+        type, title, courseCode, department, major: major || null,
+        condition, format, language, // 👇 返回 language
+        price, description: description || null
+    };
 }
 
 function toInt(value, field) {
@@ -142,6 +158,14 @@ router.get('/', (req, res) => {
             params.push(...values);
         }
     }
+    // 👇 新增：处理 language 多选过滤
+    if (req.query.language) {
+        const values = String(req.query.language).split(',').map((s) => s.trim()).filter(Boolean);
+        if (values.length) {
+            where.push(`l.language IN (${values.map(() => '?').join(', ')})`);
+            params.push(...values);
+        }
+    }
 
     const minPrice = req.query.min_price !== undefined ? Number(req.query.min_price) : NaN;
     if (Number.isFinite(minPrice)) {
@@ -155,6 +179,7 @@ router.get('/', (req, res) => {
     }
 
     if (req.query.q) {
+        // 👇 新增：把 language 也放进模糊搜索里
         where.push(`(
             l.title LIKE ? OR 
             l.description LIKE ? OR 
@@ -162,11 +187,12 @@ router.get('/', (req, res) => {
             l.department LIKE ? OR
             l.condition LIKE ? OR 
             l.format LIKE ? OR
+            l.language LIKE ? OR
             l.type LIKE ? OR 
             l.major LIKE ?
         )`);
         const like = `%${String(req.query.q).trim()}%`;
-        params.push(...Array(8).fill(like));
+        params.push(...Array(9).fill(like)); // 原先是 8 个，现在变成了 9 个
     }
 
     const sort = {
@@ -211,6 +237,7 @@ router.post('/', requireAuth, upload.single('image'), (req, res) => {
     const input = parseListingInput(req.body, null);
     const imagePath = req.file ? saveImage(req.file) : null;
 
+    // 👇 修改：传入 input.language
     const info = insert.run(
         req.user.id,
         input.type,
@@ -220,6 +247,7 @@ router.post('/', requireAuth, upload.single('image'), (req, res) => {
         input.major,
         input.condition,
         input.format,
+        input.language,
         input.price,
         input.description,
         imagePath
@@ -263,9 +291,11 @@ router.patch('/:id', requireAuth, upload.single('image'), (req, res) => {
         imagePath = null;
     }
 
+    // 👇 修改：传入 input.language
     update.run(
-        input.title, input.courseCode, input.department, input.major, input.condition,
-        input.format, input.price, input.description, imagePath, status, id
+        input.title, input.courseCode, input.department, input.major,
+        input.condition, input.format, input.language,
+        input.price, input.description, imagePath, status, id
     );
 
     const listing = getById.get(id);

@@ -59,7 +59,14 @@
 .info-header {
     display: flex;
     gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
     margin-bottom: 15px;
+}
+.tag-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 .course-badge {
     background: #e0e7ff;
@@ -71,12 +78,101 @@
     font-size: 0.9rem;
 }
 .status-tag {
-    background: #22c55e;
     color: #fff;
     padding: 4px 10px;
     border-radius: 6px;
     font-size: 0.85rem;
     font-weight: 600;
+    display: inline-block;
+}
+
+/* =========================================
+   标签基础样式优化
+   ========================================= */
+.status-tag {
+    padding: 4px 10px;
+    border-radius: 6px; /* 圆角矩形，比纯圆角更现代 */
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+    border: 1px solid transparent; /* 预留边框位置 */
+}
+
+/* 类型 (Type) */
+.tag-type-textbook {
+    background: #eff6ff; /* 浅蓝 */
+    color: #1d4ed8;      /* 深蓝 */
+    border-color: #bfdbfe;
+}
+.tag-type-notes {
+    background: #f0fdfa; /* 浅青 */
+    color: #0f766e;      /* 深青 */
+    border-color: #99f6e4;
+}
+
+/* 教材状态 */
+.tag-brand-new, .tag-like-new {
+    background: #f0fdf4; /* 浅绿 */
+    color: #15803d;      /* 深绿 */
+    border-color: #bbf7d0;
+}
+.tag-used {
+    background: #fffbeb; /* 浅黄 */
+    color: #b45309;      /* 深褐 */
+    border-color: #fde68a;
+}
+
+/* 笔记格式 */
+.tag-handwritten {
+    background: #faf5ff; /* 浅紫 */
+    color: #7e22ce;      /* 深紫 */
+    border-color: #e9d5ff;
+}
+.tag-printed {
+    background: #f9fafb; /* 浅灰 */
+    color: #4b5563;      /* 深灰 */
+    border-color: #e5e7eb;
+}
+.tag-digital {
+    background: #eef2ff; /* 浅靛蓝 */
+    color: #4338ca;      /* 深靛蓝 */
+    border-color: #c7d2fe;
+}
+
+/* 笔记语言 */
+.tag-en {
+    background: #f0f9ff; /* 浅天蓝 */
+    color: #0369a1;      /* 深天蓝 */
+    border-color: #bae6fd;
+}
+.tag-zh {
+    background: #fef2f2; /* 浅红 */
+    color: #b91c1c;      /* 深红 */
+    border-color: #fecaca;
+}
+.tag-bilingual {
+    background: #ecfdf5; /* 浅翠绿 */
+    color: #047857;      /* 深翠绿 */
+    border-color: #a7f3d0;
+}
+
+
+
+.card-tags-overlay {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    z-index: 10;
+}
+.card-tags-overlay .status-tag {
+    padding: 2px 8px;
+    font-size: 0.7rem;
+    border-radius: 999px;
 }
 
 .item-title {
@@ -168,4 +264,32 @@
     .detail-image-section { max-width: 100%; }
     .item-title { font-size: 1.6rem; }
     .action-buttons { flex-direction: column; }
+}
+
+/* 👇 新增：推荐卡片内的排版 */
+.card .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between; /* 课号靠左，类型靠右 */
+    margin-bottom: 10px; /* 和下方标题留点空隙 */
+}
+
+/* 覆盖推荐卡片里课号的默认边距 */
+.card .meta-row .course-code {
+    margin-bottom: 0;
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+/* 推荐卡片里的标签可以稍微做小一点 */
+.card .meta-row .status-tag {
+    padding: 2px 8px;
+    font-size: 0.7rem;
+}
+
+.breadcrumb {
+    /* 保持你原本的样式 */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

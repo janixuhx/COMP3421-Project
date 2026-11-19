@@ -6,10 +6,6 @@ node_modules/
 .env.*
 !.env.example
 
-# SQLite database and its write-ahead log
-database/*.db
-database/*.db-wal
-database/*.db-shm
 
 # Uploaded images (runtime data, not source)
 uploads/*
@@ -28,3 +24,4 @@ npm-debug.log*
 # 忽略 IDEA 自动生成的数据库文件
 *.sqlite
 *.sqlite-journal
+

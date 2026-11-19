@@ -30,7 +30,8 @@ function createHomeCard(item) {
 
     article.style.cursor = "pointer";
     article.addEventListener("click", () => {
-        window.location.href = `item_details.html?id=${item.id}`;
+        const currentSearch = encodeURIComponent(window.location.search);
+        window.location.href = `item_details.html?id=${item.id}&from=${currentSearch}`;
     });
 
     return article;

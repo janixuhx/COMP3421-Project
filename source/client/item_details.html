@@ -35,9 +35,8 @@
 <!-- 主体内容 -->
 <main class="container">
     <!-- 面包屑导航 -->
-    <nav class="breadcrumb">
-        <a href="home.html">Home</a> <span class="separator">/</span>
-        <a href="browse.html">Textbooks</a> <span class="separator">/</span>
+    <nav class="breadcrumb" id="breadcrumb-nav">
+        <!-- 这一块由 JS 动态生成 -->
         <span class="current" id="breadcrumb-title">Loading...</span>
     </nav>
 
@@ -54,7 +53,7 @@
         <div class="detail-info-section">
             <div class="info-header">
                 <span class="course-badge" id="item-course">COURSE</span>
-                <span class="status-tag" id="item-condition">Condition</span>
+                <div class="tag-container" id="item-tags"></div>
             </div>
 
             <h1 class="item-title" id="item-title">Loading item...</h1>
@@ -69,8 +68,7 @@
                 <div class="seller-avatar"><i class="fas fa-user"></i></div>
                 <div class="seller-info">
                     <span class="seller-name" id="item-seller">Seller Name</span>
-                    <span class="seller-dept">Department of Computing</span>
-                    <!-- 👇 新增：直接展示邮箱 -->
+                    <span class="seller-dept" id="item-dept">Loading...</span>
                     <span class="seller-contact"><i class="fas fa-envelope"></i> <span id="item-email">seller@connect.polyu.hk</span></span>
                 </div>
             </div>

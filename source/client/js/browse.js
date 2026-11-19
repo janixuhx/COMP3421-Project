@@ -34,6 +34,7 @@ function initMultiSelect(containerId) {
 
 initMultiSelect('condition-select');
 initMultiSelect('format-select');
+initMultiSelect('language-select');
 
 const modeRadios = document.querySelectorAll('input[name="searchMode"]');
 
@@ -49,6 +50,10 @@ modeRadios.forEach(radio => {
 
         if (isExact) {
             document.querySelectorAll('#format-select input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+                cb.dispatchEvent(new Event('change'));
+            });
+            document.querySelectorAll('#language-select input[type="checkbox"]').forEach(cb => {
                 cb.checked = false;
                 cb.dispatchEvent(new Event('change'));
             });
@@ -70,27 +75,36 @@ function createProductCard(item) {
     const article = document.createElement("article");
     article.className = "product-card";
 
-    let tagClass = "status-tag ";
-
+    // 1. 决定图片上的状态标签 (只保留一个)
+    let statusTagHtml = "";
     if (item.type === "textbook") {
-        if (item.condition === "like_new") { displayTag = "Like New"; tagClass += "image-tag-like-new"; }
-        else if (item.condition === "brand_new") { displayTag = "Brand New"; tagClass += "image-tag-brand-new"; }
-        else { displayTag = "Used"; tagClass += "tag-used"; }
-    } else {
-        if (item.format === "handwritten") { displayTag = "Handwritten"; tagClass += "image-tag-handwritten"; }
-        else if (item.format === "printed") { displayTag = "Printed"; tagClass += "tag-printed"; }
-        else { displayTag = "Digital"; tagClass += "tag-digital"; }
+        if (item.condition === "like_new") statusTagHtml = `<span class="status-tag image-tag-like-new">Like New</span>`;
+        else if (item.condition === "brand_new") statusTagHtml = `<span class="status-tag image-tag-brand-new">Brand New</span>`;
+        else statusTagHtml = `<span class="status-tag tag-used">Used</span>`;
+    } else if (item.type === "notes") {
+        if (item.format === "handwritten") statusTagHtml = `<span class="status-tag image-tag-handwritten">Handwritten</span>`;
+        else if (item.format === "printed") statusTagHtml = `<span class="status-tag tag-printed">Printed</span>`;
+        else statusTagHtml = `<span class="status-tag tag-digital">Digital</span>`;
     }
+
+    // 2. 决定课号旁边的类型徽章
+    const typeLabel = item.type === 'textbook' ? 'Textbook' : 'Study Notes';
+    const typeClass = item.type === 'textbook' ? 'type-textbook' : 'type-notes';
 
     const imageUrl = item.image_path ? item.image_path : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
 
+    // 3. 重新拼接 HTML
     article.innerHTML = `
         <div class="card-image-wrapper">
             <img src="${imageUrl}" alt="${item.title}">
-            <span class="${tagClass}">${displayTag}</span>
+            ${statusTagHtml}
         </div>
         <div class="card-content">
-            <span class="course-code">${item.course_code}</span>
+            <!-- 👇 新增 meta-row，把课号和类型放在一起 -->
+            <div class="meta-row">
+                <span class="course-code">${item.course_code}</span>
+                <span class="type-badge ${typeClass}">${typeLabel}</span>
+            </div>
             <h3 class="card-title">${item.title}</h3>
             <div class="card-footer">
                 <span class="price">HK$${item.price}</span>
@@ -101,7 +115,8 @@ function createProductCard(item) {
 
     article.style.cursor = "pointer";
     article.addEventListener("click", () => {
-        window.location.href = `item_details.html?id=${item.id}`;
+        const currentSearch = encodeURIComponent(window.location.search);
+        window.location.href = `item_details.html?id=${item.id}&from=${currentSearch}`;
     });
 
     return article;
@@ -152,6 +167,10 @@ async function fetchAndRenderProducts() {
     } else {
         const formats = Array.from(document.querySelectorAll('#format-select input:checked')).map(cb => cb.value);
         if (formats.length > 0) apiParams.set('format', formats.join(','));
+        const languages = Array.from(document.querySelectorAll('#language-select input:checked')).map(cb => cb.value);
+        if (languages.length > 0) {
+            apiParams.set('language', languages.join(','));
+        }
     }
 
     const sortSelect = document.getElementById('browse-sort');
@@ -188,6 +207,20 @@ async function fetchAndRenderProducts() {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const typeParam = urlParams.get('type');
+
+    // 2. 如果 URL 里指定了类型，自动帮你切换对应的 Tab 和表单
+    if (typeParam === 'textbook') {
+        document.querySelector('input[name="searchMode"][value="exact"]').checked = true;
+        document.getElementById('textbook-fields').style.display = 'block';
+        document.getElementById('note-fields').style.display = 'none';
+    } else if (typeParam === 'notes') {
+        document.querySelector('input[name="searchMode"][value="fuzzy"]').checked = true;
+        document.getElementById('textbook-fields').style.display = 'none';
+        document.getElementById('note-fields').style.display = 'block';
+    }
+
     fetchAndRenderProducts();
 
     const sidebar = document.getElementById('sidebar');

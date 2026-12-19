@@ -1,8 +1,3 @@
-/* =========================================
-   Item Detail 页面专属样式
-   ========================================= */
-
-/* 面包屑导航 */
 .breadcrumb {
     margin-top: 20px;
     margin-bottom: 25px;
@@ -18,7 +13,6 @@
 .breadcrumb .separator { margin: 0 8px; color: #cbd5e1; }
 .breadcrumb .current { color: #2b3440; font-weight: 600; }
 
-/* 详情主卡片 */
 .detail-card {
     display: flex;
     gap: 40px;
@@ -30,7 +24,6 @@
     margin-bottom: 50px;
 }
 
-/* 左列：图片区 */
 .detail-image-section {
     flex: 1;
     max-width: 500px;
@@ -49,7 +42,6 @@
     object-fit: cover;
 }
 
-/* 右列：信息区 */
 .detail-info-section {
     flex: 1.2;
     display: flex;
@@ -86,79 +78,71 @@
     display: inline-block;
 }
 
-/* =========================================
-   标签基础样式优化
-   ========================================= */
 .status-tag {
     padding: 4px 10px;
-    border-radius: 6px; /* 圆角矩形，比纯圆角更现代 */
+    border-radius: 6px;
     font-size: 0.75rem;
     font-weight: 600;
     display: inline-block;
     white-space: nowrap;
     letter-spacing: 0.3px;
-    border: 1px solid transparent; /* 预留边框位置 */
+    border: 1px solid transparent;
 }
 
-/* 类型 (Type) */
+
 .tag-type-textbook {
-    background: #eff6ff; /* 浅蓝 */
-    color: #1d4ed8;      /* 深蓝 */
+    background: #eff6ff;
+    color: #1d4ed8;
     border-color: #bfdbfe;
 }
 .tag-type-notes {
-    background: #f0fdfa; /* 浅青 */
-    color: #0f766e;      /* 深青 */
+    background: #f0fdfa;
+    color: #0f766e;
     border-color: #99f6e4;
 }
 
-/* 教材状态 */
 .tag-brand-new, .tag-like-new {
-    background: #f0fdf4; /* 浅绿 */
-    color: #15803d;      /* 深绿 */
+    background: #f0fdf4;
+    color: #15803d;
     border-color: #bbf7d0;
 }
 .tag-used {
-    background: #fffbeb; /* 浅黄 */
-    color: #b45309;      /* 深褐 */
+    background: #fffbeb;
+    color: #b45309;
     border-color: #fde68a;
 }
 
-/* 笔记格式 */
 .tag-handwritten {
-    background: #faf5ff; /* 浅紫 */
-    color: #7e22ce;      /* 深紫 */
+    background: #faf5ff;
+    color: #7e22ce;
     border-color: #e9d5ff;
 }
 .tag-printed {
-    background: #f9fafb; /* 浅灰 */
-    color: #4b5563;      /* 深灰 */
+    background: #f9fafb;
+    color: #4b5563;
     border-color: #e5e7eb;
 }
 .tag-digital {
-    background: #eef2ff; /* 浅靛蓝 */
-    color: #4338ca;      /* 深靛蓝 */
+    background: #eef2ff;
+    color: #4338ca;
     border-color: #c7d2fe;
 }
 
-/* 笔记语言 */
 .tag-en {
-    background: #f0f9ff; /* 浅天蓝 */
-    color: #0369a1;      /* 深天蓝 */
+    background: #f0f9ff;
+    color: #0369a1;
     border-color: #bae6fd;
 }
 .tag-zh {
-    background: #fef2f2; /* 浅红 */
-    color: #b91c1c;      /* 深红 */
+    background: #fef2f2;
+    color: #b91c1c;
     border-color: #fecaca;
 }
 .tag-bilingual {
-    background: #ecfdf5; /* 浅翠绿 */
-    color: #047857;      /* 深翠绿 */
+    background: #ecfdf5;
+    color: #047857;
     border-color: #a7f3d0;
 }
-
-
 
 .card-tags-overlay {
     position: absolute;
@@ -190,7 +174,6 @@
 .price-container .currency { font-size: 1.5rem; font-weight: 700; vertical-align: top;}
 .price-container .price { font-size: 3rem; font-weight: 700; line-height: 1;}
 
-/* 卖家卡片 */
 .seller-card {
     display: flex;
     align-items: center;
@@ -224,12 +207,10 @@
     gap: 5px;
 }
 
-/* 描述 */
 .item-description { margin-bottom: 30px; flex: 1; }
 .item-description h3 { font-size: 1.1rem; color: #2b3440; margin-bottom: 10px; }
 .item-description p { color: #475569; line-height: 1.7; font-size: 0.95rem; white-space: pre-line; }
 
-/* 操作按钮 */
 .action-buttons {
     display: flex;
     margin-top: auto;
@@ -242,7 +223,7 @@
     padding: 14px 24px;
     font-size: 1.05rem;
     border-radius: 8px;
-    width: 100%; /* 铺满整行 */
+    width: 100%;
     transition: all 0.3s ease;
 }
 .action-buttons .btn-save.saved {
@@ -251,11 +232,8 @@
     background: #fff0f0;
 }
 
-
-/* 推荐区 */
 .related-items { margin-top: 40px; }
 
-/* 响应式 */
 @media (max-width: 900px) {
     .detail-card {
         flex-direction: column;
@@ -266,29 +244,25 @@
     .action-buttons { flex-direction: column; }
 }
 
-/* 👇 新增：推荐卡片内的排版 */
 .card .meta-row {
     display: flex;
     align-items: center;
-    justify-content: space-between; /* 课号靠左，类型靠右 */
-    margin-bottom: 10px; /* 和下方标题留点空隙 */
+    justify-content: space-between;
+    margin-bottom: 10px;
 }
 
-/* 覆盖推荐卡片里课号的默认边距 */
 .card .meta-row .course-code {
     margin-bottom: 0;
     font-size: 0.85rem;
     color: #64748b;
 }
 
-/* 推荐卡片里的标签可以稍微做小一点 */
 .card .meta-row .status-tag {
     padding: 2px 8px;
     font-size: 0.7rem;
 }
 
 .breadcrumb {
-    /* 保持你原本的样式 */
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

@@ -1,3 +1,4 @@
+// ── Item details page ──────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", async () => {
     const urlParams = new URLSearchParams(window.location.search);
     const itemId = urlParams.get('id');
@@ -22,19 +23,25 @@ document.addEventListener("DOMContentLoaded", async () => {
         saveBtn: document.getElementById("save-btn")
     };
 
+    dom.image.onerror = () => {
+        dom.image.src = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80";
+    };
+
     let currentListing = null;
 
+    // ── Load listing ───────────────────────────────────────────
     try {
         const data = await API.get(`/listings/${itemId}`);
         currentListing = data.listing;
 
-        // 1. 填充基础信息
         document.title = `${currentListing.title} - CampusBookHub`;
         dom.title.textContent = currentListing.title;
         dom.course.textContent = currentListing.course_code;
         dom.price.textContent = currentListing.price;
         dom.seller.textContent = currentListing.seller_name;
-        dom.dept.textContent = currentListing.seller_department ? `Department of ${currentListing.seller_department}` : "PolyU Student";
+        dom.dept.textContent = currentListing.seller_department
+            ? `Department of ${currentListing.seller_department}`
+            : "PolyU Student";
         dom.desc.textContent = currentListing.description || "No description provided.";
         dom.email.textContent = currentListing.seller_email || "N/A";
 
@@ -44,24 +51,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         dom.image.src = imageUrl;
         dom.image.alt = currentListing.title;
 
-        // 2. 生成极简版面包屑导航 🌟
+        // ── Breadcrumb ─────────────────────────────────────────
         const breadcrumbNav = document.getElementById('breadcrumb-nav');
         if (breadcrumbNav) {
-            // 看看有没有从上个页面带来的搜索参数
-            const urlParams = new URLSearchParams(window.location.search);
             const fromParam = urlParams.get('from');
-
-            // 如果有参数，就拼在 browse.html 后面；如果没有，就直接回 browse.html
-            const backUrl = fromParam ? `browse.html${decodeURIComponent(fromParam)}` : 'browse.html';
+            const backUrl = fromParam
+                ? `browse.html${decodeURIComponent(fromParam)}`
+                : 'browse.html';
 
             breadcrumbNav.innerHTML = `
-                <a href="${backUrl}">Search Results</a> 
+                <a href="${backUrl}">Search Results</a>
                 <span class="separator">/</span>
                 <span class="current">${currentListing.title}</span>
             `;
         }
 
-        // 3. 暴力拼接标签 (最直接，绝不会漏)
+        // ── Tags ───────────────────────────────────────────────
         let tagsHtml = "";
         if (currentListing.type === 'textbook') {
             tagsHtml += `<span class="status-tag tag-type-textbook">Textbook</span>`;
@@ -69,7 +74,6 @@ document.addEventListener("DOMContentLoaded", async () => {
             tagsHtml += `<span class="status-tag tag-type-notes">Study Notes</span>`;
         }
 
-        // 处理 Format / Condition
         if (currentListing.type === 'notes') {
             if (currentListing.format === 'digital') tagsHtml += `<span class="status-tag tag-digital">Digital</span>`;
             else if (currentListing.format === 'printed') tagsHtml += `<span class="status-tag tag-printed">Printed</span>`;
@@ -80,17 +84,15 @@ document.addEventListener("DOMContentLoaded", async () => {
             else if (currentListing.condition === 'used') tagsHtml += `<span class="status-tag tag-used">Used</span>`;
         }
 
-        // 处理 Language
         if (currentListing.language === 'en') tagsHtml += `<span class="status-tag tag-en">English</span>`;
         else if (currentListing.language === 'zh') tagsHtml += `<span class="status-tag tag-zh">Chinese</span>`;
         else if (currentListing.language === 'bilingual') tagsHtml += `<span class="status-tag tag-bilingual">Bilingual</span>`;
 
-        // 塞入页面
         if (dom.tagsContainer) {
             dom.tagsContainer.innerHTML = tagsHtml;
         }
 
-        // 4. 按钮状态处理
+        // ── Order button state ─────────────────────────────────
         const currentUser = API.user();
         if (currentListing.status === 'sold') {
             dom.orderBtn.textContent = "Sold Out";
@@ -115,7 +117,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         dom.desc.textContent = "The item you are looking for does not exist.";
     }
 
-    // 5. 下单逻辑
+    // ── Place order ────────────────────────────────────────────
     dom.orderBtn.addEventListener("click", async () => {
         if (!currentListing) return;
         if (!API.token()) {
@@ -138,27 +140,35 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
     });
 
-    // 6. 收藏逻辑
+    // ── Save / favourite ───────────────────────────────────────
     dom.saveBtn.addEventListener("click", () => {
         dom.saveBtn.classList.toggle("saved");
         const isSaved = dom.saveBtn.classList.contains("saved");
-        dom.saveBtn.innerHTML = isSaved ? '<i class="fas fa-heart"></i> Saved' : '<i class="far fa-heart"></i> Save';
+        dom.saveBtn.innerHTML = isSaved
+            ? '<i class="fas fa-heart"></i> Saved'
+            : '<i class="far fa-heart"></i> Save';
     });
 
-    // 7. 相关推荐逻辑
+    // ── Related items ──────────────────────────────────────────
     renderRelatedItems(currentListing?.course_code);
 });
 
+// ── Related items loader ───────────────────────────────────────
 async function renderRelatedItems(courseCode) {
     const grid = document.getElementById("related-grid");
     if (!grid) return;
+
     const currentItemId = Number(new URLSearchParams(window.location.search).get('id'));
+
     try {
-        const query = courseCode ? `?course_code=${courseCode}&status=available` : '?status=available';
+        const query = courseCode
+            ? `?course_code=${courseCode}&status=available`
+            : '?status=available';
         const data = await API.get(`/listings${query}`);
         const items = data.items
             .filter(item => item.id !== currentItemId)
             .slice(0, 4);
+
         grid.innerHTML = "";
 
         if (items.length === 0) {
@@ -171,7 +181,9 @@ async function renderRelatedItems(courseCode) {
             article.className = "card";
             article.style.cursor = "pointer";
 
-            const imageUrl = item.image_path ? item.image_path : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
+            const imageUrl = item.image_path
+                ? item.image_path
+                : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
 
             const typeLabel = item.type === 'textbook' ? 'Textbook' : 'Study Notes';
             const typeClass = item.type === 'textbook' ? 'tag-type-textbook' : 'tag-type-notes';
@@ -199,7 +211,3 @@ async function renderRelatedItems(courseCode) {
         console.error("Failed to load related items:", err);
     }
 }
-
-dom.image.onerror = () => {
-    dom.image.src = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80";
-};

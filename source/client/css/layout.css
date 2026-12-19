@@ -53,9 +53,9 @@ nav a:hover { color: #A02337; }
     transform: scaleX(1);
 }
 
-.container { max-width: 1200px; margin: 50px auto; padding: 0 20px; } /* 页面容器 (用来限制最大宽度并居中) */
-.section-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 20px; border-bottom: 2px solid #dcd6cc; padding-bottom: 10px;}  /* 通用板块标题 */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }  /* 通用网格布局 (用于排列卡片) */
+.container { max-width: 1200px; margin: 50px auto; padding: 0 20px; }
+.section-title { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 20px; border-bottom: 2px solid #dcd6cc; padding-bottom: 10px;}
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 24px; }
 
 /* =========================================
    Components
@@ -197,7 +197,6 @@ nav a:hover { color: #A02337; }
         height: 44px;
     }
 }
-
 
 .image-tag {
     position: absolute;

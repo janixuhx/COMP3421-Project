@@ -16,7 +16,7 @@
 </head>
 <body>
 
-<!-- 导航栏 (保持一致) -->
+<!-- Navigation bar -->
 <header>
     <a href="home.html" class="logo">
         <i class="fas fa-book-open" aria-hidden="true"></i>
@@ -32,24 +32,25 @@
     </div>
 </header>
 
-<!-- 主体内容 -->
+<!-- Main content -->
 <main class="container">
-    <!-- 面包屑导航 -->
+
+    <!-- Breadcrumb navigation -->
     <nav class="breadcrumb" id="breadcrumb-nav">
-        <!-- 这一块由 JS 动态生成 -->
         <span class="current" id="breadcrumb-title">Loading...</span>
     </nav>
 
-    <!-- 详情卡片 (左右两列布局) -->
+    <!-- Detail card -->
     <div class="detail-card" id="detail-container">
-        <!-- 左列：图片 -->
+
+        <!-- Left column: image -->
         <div class="detail-image-section">
             <div class="main-image">
                 <img id="item-image" src="" alt="Item Image">
             </div>
         </div>
 
-        <!-- 右列：信息与操作 -->
+        <!-- Right column: info and actions -->
         <div class="detail-info-section">
             <div class="info-header">
                 <span class="course-badge" id="item-course">COURSE</span>
@@ -63,7 +64,7 @@
                 <span class="price" id="item-price">0</span>
             </div>
 
-            <!-- 卖家卡片 -->
+            <!-- Seller card -->
             <div class="seller-card">
                 <div class="seller-avatar"><i class="fas fa-user"></i></div>
                 <div class="seller-info">
@@ -78,7 +79,7 @@
                 <p id="item-desc">Loading description...</p>
             </div>
 
-            <!-- 操作按钮区 -->
+            <!-- Action buttons -->
             <div class="action-buttons" style="gap: 15px;">
                 <button class="btn btn-primary btn-lg" id="order-btn" style="flex: 2;">
                     Order Now
@@ -91,14 +92,13 @@
         </div>
     </div>
 
-    <!-- 推荐区 (相似商品) -->
+    <!-- Related items -->
     <section class="related-items">
         <h2 class="section-title">You may also like</h2>
-        <div class="grid" id="related-grid">
-            <!-- 动态渲染 -->
-        </div>
+        <div class="grid" id="related-grid"></div>
     </section>
 </main>
+
 <script src="js/api.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/item_details.js" defer></script>

@@ -15,7 +15,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 </head>
 <body>
-<!-- 导航栏 -->
+
+<!-- Navigation bar -->
 <header>
     <a href="home.html" class="logo">
         <i class="fas fa-book-open" aria-hidden="true"></i>
@@ -28,22 +29,32 @@
     </nav>
     <div class="header-right">
         <div class="notification-icon" onclick="switchTab('notifications')">
-            🔔 <span class="badge" id="notif-badge">1</span>
+            🔔 <span class="badge" id="notif-badge" hidden>0</span>
         </div>
-        <div class="user-profile">
+
+        <div class="user-profile" id="user-profile-trigger" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">
             <span class="user-name">WANG Yanzhen</span>
             <span class="user-id">(24130117D)</span>
+
+            <div class="user-dropdown" id="user-dropdown" hidden>
+                <button type="button" class="dropdown-item" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Sign out</span>
+                </button>
+            </div>
         </div>
     </div>
 </header>
-<!-- 主体容器 -->
+
+<!-- Main container -->
 <div class="main-container">
-    <!-- 左侧边栏 -->
+
+    <!-- Sidebar -->
     <aside class="sidebar">
         <div class="user-info">
             <div class="avatar">
                 <span class="default-avatar">👤</span>
-                <img src="img/photo.jpg" alt="User Avatar" class="custom-avatar-img" onerror="this.style.display='none';">
+                <img src="img/photo.png" alt="User Avatar" class="custom-avatar-img" onerror="this.style.display='none';">
             </div>
             <h3>Zzzz</h3>
             <p style="font-size: 0.8rem; color: #aaa;">这是一条个性签名😆</p>
@@ -62,10 +73,10 @@
         </ul>
     </aside>
 
-    <!-- 右侧内容区 -->
+    <!-- Content area -->
     <main class="content-area">
 
-        <!-- ============ Overview 区块（数字全部来自数据） ============ -->
+        <!-- Overview section -->
         <section id="overview" class="content-section active">
             <h2>Dashboard Overview</h2>
             <div class="stats-grid">
@@ -91,20 +102,16 @@
             </p>
         </section>
 
-        <!-- ============ My Listings ============ -->
+        <!-- My Listings section -->
         <section id="listings" class="content-section">
             <div class="section-head">
                 <h2>My Listings (Textbooks &amp; Notes)</h2>
-                <!-- 改为跳转链接 -->
                 <a href="post_item.html" class="btn btn-primary">+ New Listing</a>
             </div>
-
-            <!-- 删除了原本的 listing-add-form 表单 -->
-
             <div id="listings-container"></div>
         </section>
 
-        <!-- ============ My Wanted ============ -->
+        <!-- My Wanted section -->
         <section id="wanted" class="content-section">
             <div class="section-head">
                 <h2>My Wanted Posts</h2>
@@ -112,11 +119,17 @@
             </div>
 
             <form class="add-form" id="wanted-add-form" hidden>
+                <label class="edit-field"><span>Type</span>
+                    <select name="type" required>
+                        <option value="textbook">Textbook</option>
+                        <option value="notes">Notes</option>
+                    </select>
+                </label>
                 <label class="edit-field"><span>Looking For</span>
-                    <input name="title" type="text" required placeholder="e.g. COMP2411 Lecture Notes">
+                    <input name="title" type="text" required placeholder="e.g. Lecture Notes">
                 </label>
                 <label class="edit-field"><span>Course</span>
-                    <input name="course" type="text" placeholder="COMP2411">
+                    <input name="course" type="text" required placeholder="e.g. COMP3421">
                 </label>
                 <label class="edit-field"><span>Budget ($)</span>
                     <input name="budget" type="number" min="0" value="50">
@@ -133,7 +146,7 @@
             <div id="wanted-container"></div>
         </section>
 
-        <!-- ============ My Orders ============ -->
+        <!-- My Orders section -->
         <section id="orders" class="content-section">
             <div class="section-head">
                 <h2>My Orders</h2>
@@ -141,31 +154,19 @@
             <div id="orders-container"></div>
         </section>
 
-
-        <!-- ============ Notifications ============ -->
+        <!-- Notifications section -->
         <section id="notifications" class="content-section">
-            <h2>Notifications</h2>
-
-            <div class="list-item" style="border-left: 5px solid var(--color-primary); background-color: #fff0f5;">
-                <div class="list-info">
-                    <h4>🎉 Match Found!</h4>
-                    <p>A student just posted a Wanted request for <strong>COMP2411 Lecture Notes</strong>. Click to view details.</p>
-                    <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">2 minutes ago</p>
-                </div>
+            <div class="section-head">
+                <h2>Notifications</h2>
+                <button class="btn btn-outline" id="mark-all-read-btn" type="button">Mark all as read</button>
             </div>
-
-            <div class="list-item">
-                <div class="list-info">
-                    <h4>Order Update</h4>
-                    <p>Zhang has paid for your textbook "Linear Algebra". Please arrange an in-person meetup.</p>
-                    <p style="font-size: 0.8rem; color: #aaa; margin-top: 5px;">1 hour ago</p>
-                </div>
-            </div>
+            <div id="notifications-container"></div>
         </section>
 
     </main>
 </div>
-<!-- 自定义确认弹窗 -->
+
+<!-- Custom confirmation modal -->
 <div class="custom-modal-overlay" id="custom-modal">
     <div class="custom-modal-content">
         <p id="custom-modal-message">Are you sure?</p>
@@ -175,6 +176,7 @@
         </div>
     </div>
 </div>
+
 <script src="js/api.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/dashboard.js" defer></script>

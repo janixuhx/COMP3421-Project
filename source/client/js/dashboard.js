@@ -1,4 +1,4 @@
-// ── 0 · 小工具 ────────────────────────────────────────────────
+// ── 0 · Helpers ────────────────────────────────────────────────
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, function (ch) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
@@ -6,11 +6,19 @@ function escapeHTML(value) {
 }
 
 function money(n) {
-    return "$" + Number(n || 0).toLocaleString();
+    return "HK$" + Number(n || 0).toLocaleString();
 }
 
-// 自定义确认弹窗 (替代原生 confirm)
+function deriveDepartment(courseCode) {
+    const m = String(courseCode || "")
+        .trim()
+        .toUpperCase()
+        .match(/^([A-Z]{2,5})\d{3,4}[A-Z]?$/);
+    return m ? m[1] : "";
+}
+
 let confirmCallback = null;
+
 function showConfirm(message, onConfirm) {
     const overlay = document.getElementById("custom-modal");
     document.getElementById("custom-modal-message").textContent = message;
@@ -29,7 +37,7 @@ document.getElementById("modal-confirm-btn").addEventListener("click", function 
     confirmCallback = null;
 });
 
-// ── 1 · Tab 切换 ──────────────────────────────────────────────
+// ── 1 · Tab switching ──────────────────────────────────────────
 function switchTab(tabId, element) {
     document.querySelectorAll(".content-section").forEach(function (section) {
         section.classList.toggle("active", section.id === tabId);
@@ -44,61 +52,62 @@ function switchTab(tabId, element) {
             if (handler.indexOf(tabId) !== -1) item.classList.add("active");
         }
     });
+
+    if (tabId === "notifications") {
+        loadNotifications();
+    }
 }
 
-// ── 2 · 数据源 ────────────────────────────────────────────────
-const TAG_LABELS = { used: "Used", new: "New", handwritten: "Handwritten", notes: "Printed Notes" };
-
-const ORDER_STATUS = {
-    "pending-payment": { label: "Pending Payment", className: "status-pending-payment" },
-    "pending-meetup":  { label: "Pending Meetup",  className: "status-pending-meetup" },
-    "completed":       { label: "Completed",       className: "status-completed" },
-    "cancelled":       { label: "Cancelled",       className: "status-completed" }
+// ── 2 · Data maps and state ────────────────────────────────────
+const TAG_LABELS = {
+    brand_new: "Brand New",
+    like_new: "Like New",
+    used: "Used",
+    handwritten: "Handwritten",
+    printed: "Printed",
+    digital: "Digital"
 };
 
-let baseListings = [
-    { id: 1, title: "Calculus: Early Transcendentals (8th Edition)", course: "AMA1110", price: 150, tag: "used" },
-    { id: 2, title: "COMP2411 Lecture Notes (Handwritten)", course: "COMP2411", price: 80, tag: "handwritten" }
-];
+const LISTING_STATUS = {
+    available: { label: "Available", className: "status-available" },
+    reserved: { label: "Reserved", className: "status-reserved" },
+    sold: { label: "Sold", className: "status-sold" },
+    removed: { label: "Removed", className: "status-removed" }
+};
 
-// 从 localStorage 中读取刚才在 post_item.html 发布的数据
-let tempListings = JSON.parse(localStorage.getItem("tempListings")) || [];
-if (tempListings.length > 0) {
-    localStorage.removeItem("tempListings"); // 👈 读取后立刻清空，防止重复加载
-}
+const ORDER_STATUS = {
+    pending_payment: { label: "Pending Payment", className: "status-pending-payment" },
+    pending_meetup: { label: "Pending Meetup", className: "status-pending-meetup" },
+    completed: { label: "Completed", className: "status-completed" },
+    cancelled: { label: "Cancelled", className: "status-cancelled" }
+};
 
-// 合并数据：基础数据 + 用户新发布的
-let listingsData = [...baseListings, ...tempListings];
-
-let wantedData = [
-    { id: 1, title: "COMP2411 Lecture Notes", course: "COMP2411", budget: 80,
-        note: "before the midterm", status: "active" }
-];
-
-let ordersData = [
-    { id: 1, role: "selling", title: "Linear Algebra Textbook", party: "Zhang Shuyuan",
-        detail: "Meetup: Library, 2:00 PM", status: "pending-meetup" },
-    { id: 2, role: "buying", title: "Physics Notes", party: "Li Ming",
-        detail: "Price: $60", status: "pending-payment" }
-];
-
-let nextWantedId = 2;
+let currentUser = null;
+let listingsData = [];
+let wantedData = [];
+let ordersData = [];
 let editingListingId = null;
+let expandedListingId = null;
 let editingWantedId = null;
-let editingOrderId = null;
+let expandedOrderId = null;
+let expandedWantedId = null;
 
-// ── 3 · 渲染函数 ──────────────────────────────────────────────
-
-// —— My Listings ——
+// ── 3 · Rendering ──────────────────────────────────────────────
 function listingEditForm(item) {
+    const isTextbook = item.type === "textbook";
+    const currentTag = item.condition || item.format || (isTextbook ? "used" : "handwritten");
+    const optionKeys = isTextbook
+        ? ["brand_new", "like_new", "used"]
+        : ["handwritten", "printed", "digital"];
+
     return `
     <form class="inline-edit" data-edit-type="listing" data-id="${item.id}">
       <input name="title" type="text" required value="${escapeHTML(item.title)}" aria-label="Title">
-      <input name="course" type="text" value="${escapeHTML(item.course || "")}" placeholder="Course" aria-label="Course">
+      <input name="course_code" type="text" value="${escapeHTML(item.course_code || "")}" placeholder="Course" aria-label="Course">
       <input name="price" type="number" min="0" value="${Number(item.price) || 0}" aria-label="Price">
       <select name="tag" aria-label="Tag">
-        ${Object.keys(TAG_LABELS).map(function (key) {
-        return `<option value="${key}" ${key === item.tag ? "selected" : ""}>${TAG_LABELS[key]}</option>`;
+        ${optionKeys.map(function (key) {
+        return `<option value="${key}" ${key === currentTag ? "selected" : ""}>${TAG_LABELS[key]}</option>`;
     }).join("")}
       </select>
       <span class="form-actions">
@@ -106,6 +115,34 @@ function listingEditForm(item) {
         <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
       </span>
     </form>`;
+}
+
+function listingSortTime(item) {
+    if (item._editedAt) return item._editedAt;
+    const raw = item.updated_at || item.created_at;
+    if (!raw) return 0;
+    const t = new Date(String(raw).replace(" ", "T") + "Z").getTime();
+    return Number.isNaN(t) ? 0 : t;
+}
+
+function listingStatusRank(item) {
+    if (item.status === "sold") return 2;
+    if (item.status === "removed") return 1;
+    return 0;
+}
+
+function getSortedListings() {
+    return [...listingsData].sort(function (a, b) {
+        const ra = listingStatusRank(a);
+        const rb = listingStatusRank(b);
+        if (ra !== rb) return ra - rb;
+
+        const ta = listingSortTime(a);
+        const tb = listingSortTime(b);
+        if (tb !== ta) return tb - ta;
+
+        return (b.id || 0) - (a.id || 0);
+    });
 }
 
 function renderListings() {
@@ -117,45 +154,107 @@ function renderListings() {
         return;
     }
 
-    listingsData.forEach(function (item) {
+    const sorted = getSortedListings();
+
+    sorted.forEach(function (item) {
         const div = document.createElement("div");
-        div.className = "list-item";
         div.dataset.id = item.id;
 
         if (item.id === editingListingId) {
+            div.className = "list-item";
             div.innerHTML = listingEditForm(item);
-        } else {
-            const tagText = TAG_LABELS[item.tag] || item.tag;
-            div.innerHTML = `
-        <div class="list-info">
-          <h4>${escapeHTML(item.title)}</h4>
-          <p>Course: ${escapeHTML(item.course || "—")} | Price: ${money(item.price)}</p>
-          <div style="margin-top:5px;">
-            <span class="status-tag ${escapeHTML(item.tag)}">${escapeHTML(tagText)}</span>
-          </div>
-        </div>
-        <div class="action-buttons">
-          <button class="btn btn-outline btn-edit" type="button">Edit</button>
-          <button class="btn btn-danger btn-delete" type="button">Delete</button>
-        </div>`;
+            container.appendChild(div);
+            return;
         }
+
+        const isSold = item.status === "sold";
+        const isRemoved = item.status === "removed";
+        const currentTag = item.condition || item.format || "used";
+        const tagText = TAG_LABELS[currentTag] || currentTag;
+        const statusInfo = LISTING_STATUS[item.status] || {
+            label: item.status || "Unknown",
+            className: "status-cancelled"
+        };
+
+        if (isSold) {
+            div.className = "list-item order-card listing-card terminal";
+            div.innerHTML = `
+                <div class="order-summary">
+                    <div class="list-info">
+                        <h4>${escapeHTML(item.title)}</h4>
+                        <p>Course: ${escapeHTML(item.course_code || "—")} | Price: ${money(item.price)}</p>
+                        <div style="margin-top:5px;">
+                            <span class="status-tag ${escapeHTML(currentTag)}">${escapeHTML(tagText)}</span>
+                        </div>
+                    </div>
+                    <span class="status-badge ${statusInfo.className}">${statusInfo.label}</span>
+                </div>`;
+            container.appendChild(div);
+            return;
+        }
+
+        const isExpanded = expandedListingId === item.id;
+        div.className = "list-item order-card listing-card clickable"
+            + (isExpanded ? " expanded" : "");
+
+        const actionButtons = isRemoved
+            ? '<button class="btn btn-primary btn-republish" type="button">Republish</button>'
+            : `
+                <button class="btn btn-outline btn-edit" type="button">Edit</button>
+                <button class="btn btn-danger btn-delete" type="button">Delete</button>`;
+
+        div.innerHTML = `
+            <div class="order-summary">
+                <div class="list-info">
+                    <h4>${escapeHTML(item.title)}</h4>
+                    <p>Course: ${escapeHTML(item.course_code || "—")} | Price: ${money(item.price)}</p>
+                    <div style="margin-top:5px;">
+                        <span class="status-tag ${escapeHTML(currentTag)}">${escapeHTML(tagText)}</span>
+                    </div>
+                </div>
+                <span class="status-badge ${statusInfo.className}">${statusInfo.label}</span>
+            </div>
+            <div class="order-actions-panel" ${isExpanded ? "" : "hidden"}>
+                <div class="action-buttons">${actionButtons}</div>
+            </div>`;
         container.appendChild(div);
     });
 }
 
-// —— My Wanted ——
 function wantedEditForm(item) {
     return `
     <form class="inline-edit" data-edit-type="wanted" data-id="${item.id}">
       <input name="title" type="text" required value="${escapeHTML(item.title)}" aria-label="Looking for">
-      <input name="course" type="text" value="${escapeHTML(item.course || "")}" placeholder="Course" aria-label="Course">
-      <input name="budget" type="number" min="0" value="${Number(item.budget) || 0}" aria-label="Budget">
-      <input name="note" type="text" value="${escapeHTML(item.note || "")}" placeholder="Note" aria-label="Note">
+      <input name="course_code" type="text" value="${escapeHTML(item.course_code || "")}" placeholder="Course" aria-label="Course">
+      <input name="max_price" type="number" min="0" value="${Number(item.max_price) || 0}" aria-label="Budget">
+      <input name="description" type="text" value="${escapeHTML(item.description || "")}" placeholder="Note" aria-label="Note">
       <span class="form-actions">
         <button class="btn btn-primary" type="submit">Save</button>
         <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
       </span>
     </form>`;
+}
+
+function wantedSortTime(item) {
+    if (item._editedAt) return item._editedAt;
+    const raw = item.updated_at || item.created_at;
+    if (!raw) return 0;
+    const t = new Date(String(raw).replace(" ", "T") + "Z").getTime();
+    return Number.isNaN(t) ? 0 : t;
+}
+
+function getSortedWanted() {
+    return [...wantedData].sort(function (a, b) {
+        const aActive = a.status === "open" ? 0 : 1;
+        const bActive = b.status === "open" ? 0 : 1;
+        if (aActive !== bActive) return aActive - bActive;
+
+        const ta = wantedSortTime(a);
+        const tb = wantedSortTime(b);
+        if (tb !== ta) return tb - ta;
+
+        return (b.id || 0) - (a.id || 0);
+    });
 }
 
 function renderWanted() {
@@ -167,59 +266,58 @@ function renderWanted() {
         return;
     }
 
-    wantedData.forEach(function (item) {
+    const sorted = getSortedWanted();
+
+    sorted.forEach(function (item) {
         const div = document.createElement("div");
-        div.className = "list-item";
         div.dataset.id = item.id;
 
         if (item.id === editingWantedId) {
+            div.className = "list-item";
             div.innerHTML = wantedEditForm(item);
-        } else {
-            const isActive = item.status === "active";
-            div.innerHTML = `
-        <div class="list-info">
-          <h4>${escapeHTML(item.title)}</h4>
-          <p>Course: ${escapeHTML(item.course || "—")} | Budget: ${money(item.budget)}</p>
-          <p>${escapeHTML(item.note || "No note")}</p>
-        </div>
-        <div class="order-actions">
-          <span class="status-badge ${isActive ? "status-match" : "status-completed"}">
-            ${isActive ? "Active" : "Fulfilled"}
-          </span>
-          <div class="action-buttons">
-            <button class="btn btn-outline btn-edit" type="button">Edit</button>
-            <button class="btn btn-toggle-status ${isActive ? "btn-success" : "btn-outline"}" type="button">
-  ${isActive ? "Mark Fulfilled" : "Reopen"}
-</button>
-            <button class="btn btn-danger btn-delete" type="button">Delete</button>
-          </div>
-        </div>`;
+            container.appendChild(div);
+            return;
         }
+
+        const isActive = item.status === "open";
+
+        if (!isActive) {
+            div.className = "list-item order-card wanted-card terminal";
+            div.innerHTML = `
+                <div class="order-summary">
+                    <div class="list-info">
+                        <h4>${escapeHTML(item.title)}</h4>
+                        <p>Course: ${escapeHTML(item.course_code || "—")} | Budget: ${money(item.max_price)}</p>
+                        <p>${escapeHTML(item.description || "No note")}</p>
+                    </div>
+                    <span class="status-badge status-completed">Fulfilled</span>
+                </div>`;
+            container.appendChild(div);
+            return;
+        }
+
+        const isExpanded = expandedWantedId === item.id;
+        div.className = "list-item order-card wanted-card clickable"
+            + (isExpanded ? " expanded" : "");
+
+        div.innerHTML = `
+            <div class="order-summary">
+                <div class="list-info">
+                    <h4>${escapeHTML(item.title)}</h4>
+                    <p>Course: ${escapeHTML(item.course_code || "—")} | Budget: ${money(item.max_price)}</p>
+                    <p>${escapeHTML(item.description || "No note")}</p>
+                </div>
+                <span class="status-badge status-match">Active</span>
+            </div>
+            <div class="order-actions-panel" ${isExpanded ? "" : "hidden"}>
+                <div class="action-buttons">
+                    <button class="btn btn-outline btn-edit" type="button">Edit</button>
+                    <button class="btn btn-success btn-toggle-status" type="button">Mark Fulfilled</button>
+                    <button class="btn btn-danger btn-delete" type="button">Delete</button>
+                </div>
+            </div>`;
         container.appendChild(div);
     });
-}
-
-// —— My Orders ——
-function orderEditForm(order) {
-    return `
-    <form class="inline-edit" data-edit-type="order" data-id="${order.id}">
-      <select name="role" aria-label="Role">
-        <option value="selling" ${order.role === "selling" ? "selected" : ""}>Selling</option>
-        <option value="buying"  ${order.role === "buying"  ? "selected" : ""}>Buying</option>
-      </select>
-      <input name="title"  type="text" required value="${escapeHTML(order.title)}"  aria-label="Title">
-      <input name="party"  type="text" value="${escapeHTML(order.party)}"  aria-label="Buyer or seller">
-      <input name="detail" type="text" value="${escapeHTML(order.detail)}" aria-label="Meetup or price">
-      <select name="status" aria-label="Status">
-        ${Object.keys(ORDER_STATUS).map(function (key) {
-        return `<option value="${key}" ${key === order.status ? "selected" : ""}>${ORDER_STATUS[key].label}</option>`;
-    }).join("")}
-      </select>
-      <span class="form-actions">
-        <button class="btn btn-primary" type="submit">Save</button>
-        <button class="btn btn-outline btn-cancel-edit" type="button">Cancel</button>
-      </span>
-    </form>`;
 }
 
 function renderOrders() {
@@ -232,61 +330,71 @@ function renderOrders() {
     }
 
     ordersData.forEach(function (order) {
-        const div = document.createElement("div");
-        div.className = "list-item";
-        div.dataset.id = order.id;
+        const status = ORDER_STATUS[order.status] || ORDER_STATUS.pending_payment;
+        const roleLabel = order.role === "selling" ? "Selling" : "Buying";
+        const partyLabel = order.role === "selling" ? "Buyer" : "Seller";
+        const partyName = order.role === "selling" ? order.buyer_name : order.seller_name;
+        const isTerminal = order.status === "completed" || order.status === "cancelled";
 
-        if (order.id === editingOrderId) {
-            div.innerHTML = orderEditForm(order);
-        } else {
-            const status = ORDER_STATUS[order.status] || ORDER_STATUS["pending-payment"];
-            const roleLabel = order.role === "selling" ? "Selling" : "Buying";
-            const partyLabel = order.role === "selling" ? "Buyer" : "Seller";
-
-            let actionButtons = "";
-            if (order.status === "pending-payment") {
-                actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="pay">Pay Now</button>';
-            }
-            if (order.status === "pending-meetup") {
-                actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="complete">Mark Completed</button>';
-            }
-            if (order.status !== "completed" && order.status !== "cancelled") {
-                actionButtons += '<button class="btn btn-danger btn-action" type="button" data-action="cancel-order">Cancel Order</button>';
-            }
-            actionButtons += '<button class="btn btn-outline btn-action" type="button" data-action="edit-order">Edit</button>';
-
-            div.innerHTML = `
-        <div class="list-info">
-          <h4>${roleLabel}: ${escapeHTML(order.title)}</h4>
-          <p>${partyLabel}: ${escapeHTML(order.party)}</p>
-          <p>${escapeHTML(order.detail)}</p>
-        </div>
-        <div class="order-actions">
-          <span class="status-badge ${status.className}">${status.label}</span>
-          <div class="action-buttons">${actionButtons}</div>
-        </div>`;
+        let actionButtons = "";
+        if (order.status === "pending_payment" && order.role === "buying") {
+            actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="pay">Pay Now</button>';
         }
-        container.appendChild(div);
+        if (order.status === "pending_meetup" && order.role === "buying") {
+            actionButtons += '<button class="btn btn-primary btn-action" type="button" data-action="confirm">Confirm Handover</button>';
+        }
+        if (!isTerminal) {
+            actionButtons += '<button class="btn btn-danger btn-action" type="button" data-action="cancel">Cancel</button>';
+        }
+
+        const canExpand = !isTerminal && actionButtons !== "";
+        const isExpanded = expandedOrderId === order.id && canExpand;
+
+        const wrap = document.createElement("div");
+        const classes = ["list-item", "order-card"];
+        if (canExpand) classes.push("clickable");
+        if (isExpanded) classes.push("expanded");
+        if (isTerminal) classes.push("terminal");
+        wrap.className = classes.join(" ");
+        wrap.dataset.id = order.id;
+
+        wrap.innerHTML = `
+        <div class="order-summary">
+          <div class="list-info">
+            <h4>${roleLabel}: ${escapeHTML(order.listing_title)}</h4>
+            <p>${partyLabel}: ${escapeHTML(partyName)}</p>
+            <p>Price: ${money(order.price)} ${order.meetup_location ? "| Meetup: " + escapeHTML(order.meetup_location) : ""}</p>
+          </div>
+          <span class="status-badge ${status.className}">${status.label}</span>
+        </div>
+        ${canExpand ? `
+        <div class="order-actions-panel" ${isExpanded ? "" : "hidden"}>
+          <div class="action-buttons">${actionButtons}</div>
+        </div>` : ""}`;
+
+        container.appendChild(wrap);
     });
 }
 
-// ── 4 · 概览统计 ──────────────────────────────────────────────
 function refreshStats() {
-    const activeWanted = wantedData.filter(function (w) { return w.status === "active"; }).length;
+    const activeWanted = wantedData.filter(function (w) { return w.status === "open"; }).length;
     const pendingOrders = ordersData.filter(function (o) {
-        return o.status === "pending-payment" || o.status === "pending-meetup";
+        return o.status === "pending_payment" || o.status === "pending_meetup";
     }).length;
 
     document.getElementById("stat-listings").textContent = listingsData.length;
     document.getElementById("stat-wanted").textContent = activeWanted;
     document.getElementById("stat-orders").textContent = pendingOrders;
 
-    document.getElementById("stat-listings-note").textContent =
-        listingsData.length ? "all visible on the board" : "nothing on sale yet";
-    document.getElementById("stat-wanted-note").textContent =
-        wantedData.length ? wantedData.length + " post" + (wantedData.length > 1 ? "s" : "") + " in total" : "post a wanted request";
-    document.getElementById("stat-orders-note").textContent =
-        ordersData.length ? pendingOrders + " of " + ordersData.length + " need action" : "no orders yet";
+    document.getElementById("stat-listings-note").textContent = listingsData.length
+        ? "all visible on the board"
+        : "nothing on sale yet";
+    document.getElementById("stat-wanted-note").textContent = wantedData.length
+        ? wantedData.length + " post(s) in total"
+        : "post a wanted request";
+    document.getElementById("stat-orders-note").textContent = ordersData.length
+        ? pendingOrders + " of " + ordersData.length + " need action"
+        : "no orders yet";
 }
 
 function renderAll() {
@@ -296,205 +404,563 @@ function renderAll() {
     refreshStats();
 }
 
-// ── 5 · My Listings 事件 ──────────────────────────────────────
+// ── 4 · My Listings events ─────────────────────────────────────
 const listingsContainer = document.getElementById("listings-container");
 
-listingsContainer.addEventListener("click", function (e) {
+listingsContainer.addEventListener("click", async function (e) {
+    if (e.target.closest("form.inline-edit") && !e.target.matches(".btn-cancel-edit")) return;
+
     const row = e.target.closest(".list-item");
     if (!row) return;
+
     const id = parseInt(row.dataset.id, 10);
+    const index = listingsData.findIndex(function (item) { return item.id === id; });
+    if (index === -1) return;
 
     if (e.target.matches(".btn-edit")) {
+        e.stopPropagation();
         editingListingId = id;
+        expandedListingId = null;
         renderListings();
         return;
     }
+
     if (e.target.matches(".btn-cancel-edit")) {
         editingListingId = null;
         renderListings();
         return;
     }
-    if (e.target.matches(".btn-delete")) {
-        const index = listingsData.findIndex(function (item) { return item.id === id; });
-        if (index === -1) return;
 
-        // 替换原生 confirm
-        showConfirm("Delete this listing?", function () {
-            if (editingListingId === id) editingListingId = null;
+    if (e.target.matches(".btn-republish")) {
+        e.stopPropagation();
+        try {
+            const res = await API.patch(`/listings/${id}`, { status: "available" });
+            listingsData[index] = { ...res.listing, _editedAt: Date.now() };
+            expandedListingId = null;
             renderAll();
-        });
+            if (res.matched && res.matched > 0) {
+                alert(`Listing republished! We found ${res.matched} buyer(s) looking for it.`);
+            }
+        } catch (err) {
+            alert("Republish failed: " + err.message);
+        }
+        return;
     }
+
+    if (e.target.matches(".btn-delete")) {
+        e.stopPropagation();
+        showConfirm("Delete this listing? (It will be hidden from the board)", async function () {
+            try {
+                await API.del(`/listings/${id}`);
+                const idx = listingsData.findIndex(function (item) { return item.id === id; });
+                if (idx !== -1) {
+                    listingsData[idx] = { ...listingsData[idx], status: "removed" };
+                }
+                if (editingListingId === id) editingListingId = null;
+                if (expandedListingId === id) expandedListingId = null;
+                renderAll();
+            } catch (err) {
+                alert("Delete failed: " + err.message);
+            }
+        });
+        return;
+    }
+
+    if (e.target.closest(".order-actions-panel")) return;
+    if (!row.classList.contains("clickable")) return;
+
+    expandedListingId = expandedListingId === id ? null : id;
+    renderListings();
 });
 
-listingsContainer.addEventListener("submit", function (e) {
+listingsContainer.addEventListener("submit", async function (e) {
     const form = e.target.closest("form.inline-edit");
     if (!form) return;
     e.preventDefault();
+
     const id = parseInt(form.dataset.id, 10);
     const index = listingsData.findIndex(function (item) { return item.id === id; });
     if (index === -1) return;
 
     const data = new FormData(form);
     const item = listingsData[index];
-    item.title = String(data.get("title") || "").trim() || "Untitled";
-    item.course = String(data.get("course") || "").trim();
-    item.price = Number(data.get("price")) || 0;
-    item.tag = String(data.get("tag") || "used");
 
-    editingListingId = null;
-    renderAll();
+    const payload = {
+        title: String(data.get("title") || "").trim(),
+        course_code: String(data.get("course_code") || "").trim().toUpperCase(),
+        price: Number(data.get("price")) || 0,
+        type: item.type,
+        department: item.department,
+        condition: item.type === "textbook" ? data.get("tag") : null,
+        format: item.type === "notes" ? data.get("tag") : null
+    };
+
+    try {
+        const res = await API.patch(`/listings/${id}`, payload);
+        listingsData[index] = { ...res.listing, _editedAt: Date.now() };
+        editingListingId = null;
+        renderAll();
+    } catch (err) {
+        alert("Update failed: " + err.message);
+    }
 });
 
-// ── 6 · My Wanted 事件 ────────────────────────────────────────
+// ── 5 · My Wanted events ───────────────────────────────────────
 const wantedContainer = document.getElementById("wanted-container");
 
 wantedContainer.addEventListener("click", function (e) {
+    if (e.target.closest("form.inline-edit") && !e.target.matches(".btn-cancel-edit")) return;
+
     const row = e.target.closest(".list-item");
     if (!row) return;
+
     const id = parseInt(row.dataset.id, 10);
     const index = wantedData.findIndex(function (item) { return item.id === id; });
     if (index === -1) return;
 
     if (e.target.matches(".btn-edit")) {
+        e.stopPropagation();
         editingWantedId = id;
+        expandedWantedId = null;
         renderWanted();
         return;
     }
+
     if (e.target.matches(".btn-cancel-edit")) {
         editingWantedId = null;
         renderWanted();
         return;
     }
+
     if (e.target.matches(".btn-toggle-status")) {
-        const item = wantedData[index];
-        item.status = item.status === "active" ? "fulfilled" : "active";
-        renderAll();
+        e.stopPropagation();
+        const newStatus = wantedData[index].status === "open" ? "closed" : "open";
+        API.patch(`/wanted/${id}`, { status: newStatus })
+            .then(function (res) {
+                wantedData[index] = res.wanted;
+                expandedWantedId = null;
+                renderAll();
+            })
+            .catch(function (err) { alert(err.message); });
         return;
     }
+
     if (e.target.matches(".btn-delete")) {
-        showConfirm("Delete this wanted post?", function () {
-            if (editingWantedId === id) editingWantedId = null;
-            renderAll();
+        e.stopPropagation();
+        showConfirm("Delete this wanted post completely?", async function () {
+            try {
+                await API.del(`/wanted/${id}`);
+                wantedData = wantedData.filter(function (item) { return item.id !== id; });
+                if (editingWantedId === id) editingWantedId = null;
+                if (expandedWantedId === id) expandedWantedId = null;
+                renderAll();
+            } catch (err) {
+                alert("Delete failed: " + err.message);
+            }
         });
+        return;
     }
+
+    if (e.target.closest(".order-actions-panel")) return;
+    if (!row.classList.contains("clickable")) return;
+
+    expandedWantedId = expandedWantedId === id ? null : id;
+    renderWanted();
 });
 
-wantedContainer.addEventListener("submit", function (e) {
+wantedContainer.addEventListener("submit", async function (e) {
     const form = e.target.closest("form.inline-edit");
     if (!form) return;
     e.preventDefault();
+
     const id = parseInt(form.dataset.id, 10);
     const index = wantedData.findIndex(function (item) { return item.id === id; });
     if (index === -1) return;
 
     const data = new FormData(form);
     const item = wantedData[index];
-    item.title = String(data.get("title") || "").trim() || "Untitled";
-    item.course = String(data.get("course") || "").trim();
-    item.budget = Number(data.get("budget")) || 0;
-    item.note = String(data.get("note") || "").trim();
 
-    editingWantedId = null;
-    renderAll();
+    const payload = {
+        title: String(data.get("title") || "").trim(),
+        course_code: String(data.get("course_code") || "").trim().toUpperCase(),
+        max_price: Number(data.get("max_price")) || 0,
+        description: String(data.get("description") || "").trim(),
+        type: item.type,
+        department: item.department
+    };
+
+    try {
+        const res = await API.patch(`/wanted/${id}`, payload);
+        wantedData[index] = { ...res.wanted, _editedAt: Date.now() };
+        editingWantedId = null;
+        renderAll();
+    } catch (err) {
+        alert("Update failed: " + err.message);
+    }
 });
 
-// ── 7 · My Orders 事件 ────────────────────────────────────────
+// ── 6 · My Orders events ───────────────────────────────────────
 const ordersContainer = document.getElementById("orders-container");
 
 ordersContainer.addEventListener("click", function (e) {
-    const row = e.target.closest(".list-item");
+    const row = e.target.closest(".order-card");
     if (!row) return;
+
     const id = parseInt(row.dataset.id, 10);
     const index = ordersData.findIndex(function (o) { return o.id === id; });
     if (index === -1) return;
 
-    if (e.target.matches(".btn-cancel-edit")) {
-        editingOrderId = null;
-        renderOrders();
-        return;
-    }
-
     const actionBtn = e.target.closest(".btn-action");
-    if (!actionBtn) return;
-    const action = actionBtn.dataset.action;
-    const order = ordersData[index];
+    if (actionBtn) {
+        e.stopPropagation();
+        const action = actionBtn.dataset.action;
 
-    if (action === "edit-order") {
-        editingOrderId = id;
-        renderOrders();
+        if (action === "cancel") {
+            showConfirm("Cancel this order?", async function () {
+                try {
+                    const res = await API.patch(`/orders/${id}`, { action: "cancel" });
+                    ordersData[index] = { ...ordersData[index], ...res.order };
+                    expandedOrderId = null;
+                    renderAll();
+                } catch (err) {
+                    alert(err.message);
+                }
+            });
+            return;
+        }
+
+        API.patch(`/orders/${id}`, { action: action })
+            .then(function (res) {
+                ordersData[index] = { ...ordersData[index], ...res.order };
+                expandedOrderId = null;
+                renderAll();
+            })
+            .catch(function (err) { alert("Action failed: " + err.message); });
         return;
     }
-    if (action === "pay") {
-        order.status = "pending-meetup";
-        renderAll();
-    }
-    if (action === "complete") {
-        order.status = "completed";
-        renderAll();
-    }
-    if (action === "cancel-order") {
-        // 替换原生 confirm
-        showConfirm("Cancel this order?", function () {
-            order.status = "cancelled";
-            renderAll();
-        });
-    }
+
+    if (e.target.closest(".order-actions-panel")) return;
+    if (!row.classList.contains("clickable")) return;
+
+    expandedOrderId = expandedOrderId === id ? null : id;
+    renderOrders();
 });
 
-ordersContainer.addEventListener("submit", function (e) {
-    const form = e.target.closest("form.inline-edit");
-    if (!form) return;
-    e.preventDefault();
-    const id = parseInt(form.dataset.id, 10);
-    const index = ordersData.findIndex(function (o) { return o.id === id; });
-    if (index === -1) return;
-
-    const data = new FormData(form);
-    const order = ordersData[index];
-    order.role = String(data.get("role") || "buying");
-    order.title = String(data.get("title") || "").trim() || "Untitled";
-    order.party = String(data.get("party") || "").trim();
-    order.detail = String(data.get("detail") || "").trim();
-    order.status = String(data.get("status") || "pending-payment");
-
-    editingOrderId = null;
-    renderAll();
-});
-
-// ── 8 · 侧边栏 + Wanted 添加表单 ─────────────────────────────
+// ── 7 · Sidebar and wanted form ────────────────────────────────
 document.getElementById("toggle-wanted-form").addEventListener("click", function () {
     const form = document.getElementById("wanted-add-form");
     form.hidden = !form.hidden;
     if (!form.hidden) form.querySelector('input[name="title"]').focus();
 });
 
-// 👇 新增这部分：点击 Cancel 隐藏表单并清空内容
 document.getElementById("cancel-wanted-form").addEventListener("click", function () {
     const form = document.getElementById("wanted-add-form");
     form.hidden = true;
     form.reset();
 });
 
-document.getElementById("wanted-add-form").addEventListener("submit", function (e) {
+document.getElementById("wanted-add-form").addEventListener("submit", async function (e) {
     e.preventDefault();
+
     const data = new FormData(this);
     const title = String(data.get("title") || "").trim();
     if (!title) return;
 
-    const item = {
-        id: nextWantedId++,
-        title: title,
-        course: String(data.get("course") || "").trim(),
-        budget: Number(data.get("budget")) || 0,
-        note: String(data.get("note") || "").trim(),
-        status: "active"
-    };
-    wantedData.push(item);
+    const courseCode = String(data.get("course_code") || data.get("course") || "")
+        .trim()
+        .toUpperCase();
 
-    this.reset();
-    this.hidden = true;
-    renderAll();
+    if (!courseCode) {
+        alert("Please enter a course code.");
+        return;
+    }
+
+    const derivedDept = deriveDepartment(courseCode);
+    const department = derivedDept || String(data.get("department") || "COMP").trim().toUpperCase();
+    const type = String(data.get("type") || "textbook").trim();
+
+    const payload = {
+        title: title,
+        course_code: courseCode,
+        department: department,
+        type: type,
+        max_price: Number(data.get("budget")) || 0,
+        description: String(data.get("note") || "").trim()
+    };
+
+    try {
+        const res = await API.post("/wanted", payload);
+        wantedData.unshift(res.wanted);
+        this.reset();
+        this.hidden = true;
+        renderAll();
+    } catch (err) {
+        alert("Failed to post: " + err.message);
+    }
 });
 
-// ── 9 · 启动 ─────────────────────────────────────────────────
-renderAll();
+// ── 8 · Initialization ─────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", async function () {
+    if (!API.token()) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    try {
+        const me = await API.get("/auth/me");
+        currentUser = me.user;
+
+        document.querySelectorAll(".user-name").forEach(function (el) {
+            el.textContent = currentUser.name;
+        });
+        document.querySelectorAll(".user-id").forEach(function (el) {
+            el.textContent = `(${currentUser.student_id})`;
+        });
+
+        const sidebarName = document.querySelector(".user-info h3");
+        if (sidebarName) sidebarName.textContent = currentUser.name;
+
+        const listingRes = await API.get("/listings/mine");
+        listingsData = listingRes.items;
+
+        const wantedRes = await API.get("/wanted?status=all");
+        wantedData = wantedRes.items.filter(function (w) {
+            return w.buyer_id === currentUser.id;
+        });
+
+        const buyerOrders = await API.get("/orders?role=buyer");
+        const sellerOrders = await API.get("/orders?role=seller");
+
+        const bOrders = buyerOrders.items.map(function (o) {
+            return { ...o, role: "buying" };
+        });
+        const sOrders = sellerOrders.items.map(function (o) {
+            return { ...o, role: "selling" };
+        });
+
+        ordersData = [...bOrders, ...sOrders].sort(function (a, b) {
+            return new Date(b.created_at) - new Date(a.created_at);
+        });
+
+        renderAll();
+        await loadNotifications();
+    } catch (err) {
+        console.error("Failed to initialize dashboard:", err);
+        alert("Failed to load dashboard data.");
+    }
+});
+
+// ── 9 · User menu ──────────────────────────────────────────────
+function initUserMenu() {
+    const profile = document.getElementById("user-profile-trigger");
+    const dropdown = document.getElementById("user-dropdown");
+    const logoutBtn = document.getElementById("logout-btn");
+    if (!profile || !dropdown) return;
+
+    function closeMenu() {
+        dropdown.hidden = true;
+        profile.classList.remove("open");
+        profile.setAttribute("aria-expanded", "false");
+    }
+
+    function toggleMenu() {
+        const willOpen = dropdown.hidden;
+        dropdown.hidden = !willOpen;
+        profile.classList.toggle("open", willOpen);
+        profile.setAttribute("aria-expanded", String(willOpen));
+    }
+
+    profile.addEventListener("click", function (e) {
+        if (e.target.closest("#user-dropdown")) return;
+        toggleMenu();
+    });
+
+    profile.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleMenu();
+        } else if (e.key === "Escape") {
+            closeMenu();
+        }
+    });
+
+    document.addEventListener("click", function (e) {
+        if (!profile.contains(e.target)) closeMenu();
+    });
+
+    if (logoutBtn) {
+        logoutBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (typeof API !== "undefined" && typeof API.logout === "function") {
+                API.logout();
+            } else {
+                localStorage.removeItem("cb_token");
+                localStorage.removeItem("cb_user");
+            }
+            window.location.href = "login.html";
+        });
+    }
+}
+
+document.addEventListener("DOMContentLoaded", initUserMenu);
+
+// ── 10 · Notifications ─────────────────────────────────────────
+let notificationsData = [];
+let unreadCount = 0;
+
+function formatRelativeTime(dateString) {
+    if (!dateString) return "Just now";
+    const date = new Date(dateString.replace(" ", "T") + "Z");
+    if (Number.isNaN(date.getTime())) return dateString;
+
+    const diffHours = Math.round((new Date() - date) / (1000 * 60 * 60));
+    if (diffHours < 1) return "Just now";
+    if (diffHours < 24) return `${diffHours} hour${diffHours === 1 ? "" : "s"} ago`;
+
+    const diffDays = Math.round(diffHours / 24);
+    if (diffDays === 1) return "Yesterday";
+    return `${diffDays} days ago`;
+}
+
+function notifIcon(kind) {
+    if (kind === "match") return "🎯";
+    if (kind === "order") return "🛒";
+    return "🔔";
+}
+
+function updateNotifBadge(count) {
+    unreadCount = Math.max(0, Number(count) || 0);
+    const badge = document.getElementById("notif-badge");
+    if (!badge) return;
+
+    if (unreadCount > 0) {
+        badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
+        badge.hidden = false;
+    } else {
+        badge.hidden = true;
+    }
+}
+
+function renderNotifications() {
+    const container = document.getElementById("notifications-container");
+    const markAllBtn = document.getElementById("mark-all-read-btn");
+    if (!container) return;
+
+    if (markAllBtn) {
+        markAllBtn.disabled = unreadCount === 0;
+        markAllBtn.style.opacity = unreadCount === 0 ? "0.5" : "";
+    }
+
+    container.innerHTML = "";
+
+    if (!notificationsData || notificationsData.length === 0) {
+        container.innerHTML = '<p style="color:#777;">You have no notifications yet.</p>';
+        return;
+    }
+
+    notificationsData.forEach(function (item) {
+        const div = document.createElement("div");
+        div.className = "list-item notif-item" + (item.is_read ? "" : " unread");
+        div.dataset.id = item.id;
+        div.dataset.link = item.link || "";
+
+        const bodyHtml = item.body ? `<p>${escapeHTML(item.body)}</p>` : "";
+        const unreadDot = item.is_read
+            ? ""
+            : '<span class="notif-unread-dot" title="Unread"></span>';
+
+        div.innerHTML = `
+            <div class="list-info notif-info">
+                <h4>${notifIcon(item.kind)} ${escapeHTML(item.title)}</h4>
+                ${bodyHtml}
+                <p class="notif-time">${escapeHTML(formatRelativeTime(item.created_at))}</p>
+            </div>
+            ${unreadDot}
+        `;
+        container.appendChild(div);
+    });
+}
+
+async function loadNotifications() {
+    try {
+        const res = await API.get("/notifications");
+        notificationsData = res.items || [];
+        updateNotifBadge(res.unread_count || 0);
+        renderNotifications();
+    } catch (err) {
+        console.error("Failed to load notifications:", err);
+    }
+}
+
+async function markAllNotificationsRead() {
+    if (unreadCount === 0) return;
+
+    try {
+        await API.post("/notifications/read-all");
+        notificationsData = notificationsData.map(function (n) {
+            return { ...n, is_read: 1 };
+        });
+        updateNotifBadge(0);
+        renderNotifications();
+    } catch (err) {
+        alert("Failed to mark notifications as read: " + err.message);
+    }
+}
+
+function handleNotificationClick(e) {
+    const row = e.target.closest(".notif-item");
+    if (!row) return;
+
+    const id = Number(row.dataset.id);
+    const link = row.dataset.link || "";
+    const item = notificationsData.find(function (n) { return n.id === id; });
+    if (!item) return;
+
+    if (!item.is_read) {
+        item.is_read = 1;
+        updateNotifBadge(Math.max(0, unreadCount - 1));
+        renderNotifications();
+        API.patch(`/notifications/${id}/read`, {}).catch(function (err) {
+            console.warn("Failed to mark notification read:", err);
+        });
+    }
+
+    if (!link) return;
+
+    if (link.startsWith("/orders.html") || link.startsWith("orders.html")) {
+        switchTab("orders");
+
+        const url = new URL(link, window.location.origin);
+        const targetOrderId = url.searchParams.get("id");
+
+        if (targetOrderId) {
+            const targetIdNum = Number(targetOrderId);
+            const targetOrder = ordersData.find(function (o) { return o.id === targetIdNum; });
+
+            if (targetOrder &&
+                targetOrder.status !== "completed" &&
+                targetOrder.status !== "cancelled") {
+                expandedOrderId = targetIdNum;
+                renderOrders();
+            }
+
+            setTimeout(function () {
+                const el = document.querySelector(
+                    `#orders-container .order-card[data-id="${targetOrderId}"]`
+                );
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }, 150);
+        }
+        return;
+    }
+
+    window.location.href = link.replace(/^\//, "");
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("notifications-container");
+    if (container) container.addEventListener("click", handleNotificationClick);
+
+    const markAllBtn = document.getElementById("mark-all-read-btn");
+    if (markAllBtn) markAllBtn.addEventListener("click", markAllNotificationsRead);
+});

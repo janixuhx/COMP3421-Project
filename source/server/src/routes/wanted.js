@@ -18,9 +18,9 @@ const matching = require('../services/matching');
 const router = express.Router();
 
 const WANTED_SELECT = `
-    SELECT w.*, u.name AS buyer_name
-      FROM wanted_requests w
-      JOIN users u ON u.id = w.buyer_id
+    SELECT w.*, u.name AS buyer_name, u.email AS buyer_email
+    FROM wanted_requests w
+             JOIN users u ON u.id = w.buyer_id
 `;
 
 const getById = db.prepare(`${WANTED_SELECT} WHERE w.id = ?`);

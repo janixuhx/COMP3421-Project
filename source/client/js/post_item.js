@@ -136,10 +136,14 @@ function initPostForm() {
         }
         fd.set('department', derivedDept);
 
-        ['major', 'description', 'image'].forEach((key) => {
+        ['major', 'description'].forEach((key) => {
             const v = fd.get(key);
             if (v === '' || v === null) fd.delete(key);
         });
+        const img = fd.get('image');
+        if (!img || (img instanceof File && img.size === 0)) {
+            fd.delete('image');
+        }
         if (fd.has('language') && fd.get('language') === '') {
             fd.delete('language');
         }

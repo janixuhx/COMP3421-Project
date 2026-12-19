@@ -65,7 +65,7 @@
             <div style="margin-top: 15px; display: flex; gap: 5px; justify-content: center;">
                 <a href="post_item.html" class="btn btn-primary" style="font-size: 0.7rem; text-decoration: none; display: inline-block;">+ Item</a>
                 <button class="btn btn-outline" style="color: white; font-size: 0.7rem;" type="button"
-                        onclick="switchTab('wanted'); document.querySelector('#toggle-wanted-form').click();">+ Wanted</button>
+                        onclick="switchTab('wanted'); const f = document.querySelector('#wanted-add-form'); if (f && f.hidden) document.querySelector('#toggle-wanted-form').click();">+ Wanted</button>
             </div>
         </div>
         <ul class="nav-menu">

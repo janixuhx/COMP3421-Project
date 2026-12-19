@@ -1,3 +1,35 @@
+// ── Helpers ────────────────────────────────────────────────────
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+}
+
+function safeImageUrl(url, fallback) {
+    if (!url) return fallback;
+    const trimmed = String(url).trim();
+    if (/^(https?:\/\/|\/|data:image\/)/i.test(trimmed)) return trimmed;
+    return fallback;
+}
+
+function getSavedItemsKey() {
+    const user = API.user();
+    return `cb_saved_${user && user.id ? user.id : "guest"}`;
+}
+
+function getSavedItemIds() {
+    try {
+        const raw = localStorage.getItem(getSavedItemsKey());
+        return raw ? JSON.parse(raw) : [];
+    } catch {
+        return [];
+    }
+}
+
+function setSavedItemIds(ids) {
+    localStorage.setItem(getSavedItemsKey(), JSON.stringify(ids));
+}
+
 // ── Item details page ──────────────────────────────────────────
 document.addEventListener("DOMContentLoaded", async () => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -23,8 +55,10 @@ document.addEventListener("DOMContentLoaded", async () => {
         saveBtn: document.getElementById("save-btn")
     };
 
+    const fallbackDetailImage = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80";
+
     dom.image.onerror = () => {
-        dom.image.src = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80";
+        dom.image.src = fallbackDetailImage;
     };
 
     let currentListing = null;
@@ -45,9 +79,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         dom.desc.textContent = currentListing.description || "No description provided.";
         dom.email.textContent = currentListing.seller_email || "N/A";
 
-        const imageUrl = currentListing.image_path
-            ? currentListing.image_path
-            : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=800&q=80";
+        const imageUrl = safeImageUrl(currentListing.image_path, fallbackDetailImage);
         dom.image.src = imageUrl;
         dom.image.alt = currentListing.title;
 
@@ -55,14 +87,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const breadcrumbNav = document.getElementById('breadcrumb-nav');
         if (breadcrumbNav) {
             const fromParam = urlParams.get('from');
-            const backUrl = fromParam
-                ? `browse.html${decodeURIComponent(fromParam)}`
+            const backUrl = fromParam && fromParam.startsWith('?')
+                ? `browse.html${fromParam}`
                 : 'browse.html';
 
             breadcrumbNav.innerHTML = `
-                <a href="${backUrl}">Search Results</a>
+                <a href="${escapeHTML(backUrl)}">Search Results</a>
                 <span class="separator">/</span>
-                <span class="current">${currentListing.title}</span>
+                <span class="current">${escapeHTML(currentListing.title)}</span>
             `;
         }
 
@@ -104,6 +136,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             dom.orderBtn.disabled = true;
             dom.orderBtn.style.backgroundColor = "#94a3b8";
             dom.orderBtn.style.cursor = "not-allowed";
+        } else if (currentListing.status === 'removed') {
+            dom.orderBtn.textContent = "Unavailable";
+            dom.orderBtn.disabled = true;
+            dom.orderBtn.style.backgroundColor = "#94a3b8";
+            dom.orderBtn.style.cursor = "not-allowed";
         } else if (currentUser && currentUser.id === currentListing.seller_id) {
             dom.orderBtn.textContent = "This is your item";
             dom.orderBtn.disabled = true;
@@ -141,12 +178,31 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
 
     // ── Save / favourite ───────────────────────────────────────
-    dom.saveBtn.addEventListener("click", () => {
-        dom.saveBtn.classList.toggle("saved");
-        const isSaved = dom.saveBtn.classList.contains("saved");
+    const updateSaveBtnUI = (isSaved) => {
+        dom.saveBtn.classList.toggle("saved", isSaved);
         dom.saveBtn.innerHTML = isSaved
             ? '<i class="fas fa-heart"></i> Saved'
             : '<i class="far fa-heart"></i> Save';
+    };
+
+    if (currentListing) {
+        updateSaveBtnUI(getSavedItemIds().includes(currentListing.id));
+    }
+
+    dom.saveBtn.addEventListener("click", () => {
+        if (!currentListing) return;
+        const ids = getSavedItemIds();
+        const idx = ids.indexOf(currentListing.id);
+        let isSaved;
+        if (idx === -1) {
+            ids.push(currentListing.id);
+            isSaved = true;
+        } else {
+            ids.splice(idx, 1);
+            isSaved = false;
+        }
+        setSavedItemIds(ids);
+        updateSaveBtnUI(isSaved);
     });
 
     // ── Related items ──────────────────────────────────────────
@@ -159,10 +215,11 @@ async function renderRelatedItems(courseCode) {
     if (!grid) return;
 
     const currentItemId = Number(new URLSearchParams(window.location.search).get('id'));
+    const fallbackCardImage = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
 
     try {
         const query = courseCode
-            ? `?course_code=${courseCode}&status=available`
+            ? `?course_code=${encodeURIComponent(courseCode)}&status=available`
             : '?status=available';
         const data = await API.get(`/listings${query}`);
         const items = data.items
@@ -181,24 +238,22 @@ async function renderRelatedItems(courseCode) {
             article.className = "card";
             article.style.cursor = "pointer";
 
-            const imageUrl = item.image_path
-                ? item.image_path
-                : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
+            const imageUrl = safeImageUrl(item.image_path, fallbackCardImage);
 
             const typeLabel = item.type === 'textbook' ? 'Textbook' : 'Study Notes';
             const typeClass = item.type === 'textbook' ? 'tag-type-textbook' : 'tag-type-notes';
 
             article.innerHTML = `
                 <div class="card-img">
-                    <img src="${imageUrl}" alt="${item.title}">
+                    <img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.title)}">
                 </div>
                 <div class="card-content">
                     <div class="meta-row">
-                        <span class="course-code">${item.course_code}</span>
+                        <span class="course-code">${escapeHTML(item.course_code)}</span>
                         <span class="status-tag ${typeClass}">${typeLabel}</span>
                     </div>
-                    <h3 class="card-title">${item.title}</h3>
-                    <p class="price">HK$${item.price}</p>
+                    <h3 class="card-title">${escapeHTML(item.title)}</h3>
+                    <p class="price">HK$${Number(item.price) || 0}</p>
                 </div>
             `;
 

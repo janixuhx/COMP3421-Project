@@ -1,4 +1,11 @@
 document.addEventListener('DOMContentLoaded', () => {
+    const guestBtn = document.getElementById('guest-btn');
+    if (guestBtn) {
+        guestBtn.addEventListener('click', () => {
+            clearSessionAndGo();
+        });
+    }
+
     const loginForm = document.querySelector('form');
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();

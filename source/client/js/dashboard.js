@@ -1,4 +1,6 @@
 // ── 0 · Helpers ────────────────────────────────────────────────
+const DEFAULT_BIO = "This person is very mysterious and hasn't written anything.";
+
 function escapeHTML(value) {
     return String(value).replace(/[&<>"']/g, function (ch) {
         return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
@@ -969,8 +971,6 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // ── 11 · Edit Profile ──────────────────────────────────────────
-const DEFAULT_BIO = "This person is very mysterious and hasn't written anything.";
-
 function getProfileStorageKey() {
     const uid = currentUser && currentUser.id ? currentUser.id : "guest";
     return `cb_profile_${uid}`;

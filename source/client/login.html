@@ -21,53 +21,51 @@
   </video>
   <div class="bg-shade"></div>
 </div>
-  <div class="container-fluid min-vh-100 d-flex align-items-center position-relative">
-    <p class="position-absolute top-0 start-50 translate-middle-x mt-4 text-center fw-semibold"
-       style="font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; color: #d7e7ff;">
-      Campus Textbook and Study Notes Trading Platform
-    </p>
-    <div class="row w-100 m-0">
-      <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center text-white p-5">
-        <h1 class="display-1 chicle-regular" style="letter-spacing: 3px;">CampusBookHub</h1>
-        <h5 class="fst-italic" style="margin: 24px auto 0; font-family: 'Playfair Display',serif; font-style: italic;font-size: 1.35rem; line-height: 1.5;">Pass the Knowledge, Not the Price</h5>
-      </div>
-      <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center p-5">
-        <div class="card shadow-lg rounded-4 w-100 p-4 glass-card">
-          <div class="card-body">
-            <h2 class="card-title text-center mb-4 fw-bold text-white"
-                style="text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.5);">
-              Login
-            </h2>
-            <form>
-              <div class="mb-3">
-                <label for="idInput" class="form-label custom-label">Email</label>
-                <input type="text" class="form-control" id="idInput" placeholder="NetID">
-              </div>
-              <div class="mb-3">
-                <label for="passwordInput" class="form-label custom-label">Password</label>
-                <input type="password" class="form-control" id="passwordInput" placeholder="NetPassword">
-              </div>
-              <div class="mb-3 form-check">
-                <input type="checkbox" class="form-check-input" id="rememberMe">
-                <label class="form-check-label" style="color: rgba(255,255,255,0.85);" for="rememberMe">Remember me</label>
-              </div>
-              <button type="submit" class="btn btn-ocean w-100 py-2">Login</button>
-            </form>
-            <div class="text-center mt-3">
-              <a href="#" class="text-white">Forget your password?</a>
+<div class="container-fluid min-vh-100 d-flex align-items-center position-relative">
+  <p class="position-absolute top-0 start-50 translate-middle-x mt-4 text-center fw-semibold"
+     style="font-size: .8rem; letter-spacing: .32em; text-transform: uppercase; color: #d7e7ff;">
+    Campus Textbook and Study Notes Trading Platform
+  </p>
+  <div class="row w-100 m-0">
+    <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center text-white p-5">
+      <h1 class="display-1 chicle-regular" style="letter-spacing: 3px;">CampusBookHub</h1>
+      <h5 class="fst-italic" style="margin: 24px auto 0; font-family: 'Playfair Display',serif; font-style: italic;font-size: 1.35rem; line-height: 1.5;">Pass the Knowledge, Not the Price</h5>
+    </div>
+    <div class="col-lg-6 d-flex flex-column justify-content-center align-items-center p-5">
+      <div class="card shadow-lg rounded-4 w-100 p-4 glass-card">
+        <div class="card-body">
+          <h2 class="card-title text-center mb-4 fw-bold text-white"
+              style="text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8), 0 0 8px rgba(0, 0, 0, 0.5);">
+            Login
+          </h2>
+          <form>
+            <div class="mb-3">
+              <label for="idInput" class="form-label custom-label">Email</label>
+              <input type="text" class="form-control" id="idInput" placeholder="NetID">
             </div>
+            <div class="mb-3">
+              <label for="passwordInput" class="form-label custom-label">Password</label>
+              <input type="password" class="form-control" id="passwordInput" placeholder="NetPassword">
+            </div>
+            <div class="mb-3 form-check">
+              <input type="checkbox" class="form-check-input" id="rememberMe">
+              <label class="form-check-label" style="color: rgba(255,255,255,0.85);" for="rememberMe">Remember me</label>
+            </div>
+            <button type="submit" class="btn btn-ocean w-100 py-2">Login</button>
+          </form>
+          <div class="text-center mt-3">
+            <a href="#" class="text-white">Forget your password?</a>
           </div>
         </div>
-        <a href="home.html" class="btn btn-outline-light mt-4 px-4 py-2 rounded-pill shadow-sm guest-btn"
-           style="font-weight: 500; " onclick="clearSessionAndGo()">
-          Just browsing? Explore as a Guest &rarr;
-        </a>
       </div>
+      <a href="home.html" id="guest-btn" class="btn btn-outline-light mt-4 px-4 py-2 rounded-pill shadow-sm guest-btn"
+         style="font-weight: 500;">
+        Just browsing? Explore as a Guest &rarr;
+      </a>
     </div>
   </div>
+</div>
 <script src="js/api.js" defer></script>
 <script src="js/login.js" defer></script>
 </body>
 </html>
-
-

@@ -34,8 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         authBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            localStorage.removeItem('cb_token');
-            localStorage.removeItem('cb_user');
+            if (typeof API !== 'undefined' && typeof API.logout === 'function') {
+                API.logout();
+            } else {
+                localStorage.removeItem('cb_token');
+                localStorage.removeItem('cb_user');
+            }
             window.location.href = 'login.html';
         });
     } else {

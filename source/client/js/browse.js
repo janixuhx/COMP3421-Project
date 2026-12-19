@@ -1,3 +1,17 @@
+// ── Helpers ────────────────────────────────────────────────────
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (ch) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+}
+
+function safeImageUrl(url, fallback) {
+    if (!url) return fallback;
+    const trimmed = String(url).trim();
+    if (/^(https?:\/\/|\/|data:image\/)/i.test(trimmed)) return trimmed;
+    return fallback;
+}
+
 // ── Multi-select dropdowns ─────────────────────────────────────
 function initMultiSelect(containerId) {
     const root = document.getElementById(containerId);
@@ -120,24 +134,23 @@ function createProductCard(item) {
     const typeLabel = item.type === 'textbook' ? 'Textbook' : 'Study Notes';
     const typeClass = item.type === 'textbook' ? 'type-textbook' : 'type-notes';
 
-    const imageUrl = item.image_path
-        ? item.image_path
-        : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
+    const fallbackImage = "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
+    const imageUrl = safeImageUrl(item.image_path, fallbackImage);
 
     article.innerHTML = `
         <div class="card-image-wrapper">
-            <img src="${imageUrl}" alt="${item.title}">
+            <img src="${escapeHTML(imageUrl)}" alt="${escapeHTML(item.title)}">
             ${statusTagHtml}
         </div>
         <div class="card-content">
             <div class="meta-row">
-                <span class="course-code">${item.course_code}</span>
+                <span class="course-code">${escapeHTML(item.course_code)}</span>
                 <span class="type-badge ${typeClass}">${typeLabel}</span>
             </div>
-            <h3 class="card-title">${item.title}</h3>
+            <h3 class="card-title">${escapeHTML(item.title)}</h3>
             <div class="card-footer">
-                <span class="price">HK$${item.price}</span>
-                <span class="seller"><i class="fas fa-user"></i> ${item.seller_name}</span>
+                <span class="price">HK$${Number(item.price) || 0}</span>
+                <span class="seller"><i class="fas fa-user"></i> ${escapeHTML(item.seller_name)}</span>
             </div>
         </div>
     `;
@@ -162,20 +175,22 @@ async function fetchAndRenderProducts() {
 
     const apiParams = new URLSearchParams();
     apiParams.set('status', 'available');
+    apiParams.set('page_size', '50');
     if (keyword) apiParams.set('q', keyword);
 
     const checkedRadio = document.querySelector('input[name="searchMode"]:checked');
-    const activeMode = checkedRadio ? checkedRadio.value : 'exact';
+    let activeMode = checkedRadio ? checkedRadio.value : 'exact';
 
-    if (!keyword) {
-        apiParams.set('type', activeMode === 'exact' ? 'textbook' : 'notes');
-    } else if (keyword.toLowerCase() === 'notes') {
+    if (keyword.toLowerCase() === 'notes') {
         const fuzzyRadio = document.querySelector('input[name="searchMode"][value="fuzzy"]');
         if (fuzzyRadio && !fuzzyRadio.checked) {
             fuzzyRadio.checked = true;
             fuzzyRadio.dispatchEvent(new Event('change'));
         }
+        activeMode = 'fuzzy';
         apiParams.set('type', 'notes');
+    } else {
+        apiParams.set('type', activeMode === 'exact' ? 'textbook' : 'notes');
     }
 
     let deptSelect;
@@ -187,8 +202,7 @@ async function fetchAndRenderProducts() {
 
     const deptRaw = deptSelect ? deptSelect.value : '';
     if (deptRaw) {
-        const DEPT_MAP = { comp: 'COMP', math: 'AMA', eng: 'EEE' };
-        apiParams.set('department', DEPT_MAP[deptRaw] || deptRaw);
+        apiParams.set('department', deptRaw.toUpperCase());
     }
 
     if (activeMode === 'exact') {
@@ -238,7 +252,7 @@ async function fetchAndRenderProducts() {
 
     } catch (err) {
         console.error("Request failed:", err);
-        grid.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
+        grid.innerHTML = `<p style="color:red;">Error: ${escapeHTML(err.message)}</p>`;
     }
 }
 
@@ -346,3 +360,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+

@@ -1,28 +1,26 @@
-/* ================= 1. 全局基础样式 ================= */
 body {
     display: flex;
     flex-direction: column;
     height: 100vh;
 }
 
-/* ================= 2. 顶部导航栏 ================= */
 .user-profile {
-    font-family: 'Inter', sans-serif; /* 保持你引入的无衬线体 */
+    font-family: 'Inter', sans-serif;
     display: flex;
     align-items: center;
-    gap: 4px; /* 名字和学号之间留点空隙 */
+    gap: 4px;
 }
 
 .user-name {
-    font-weight: 600; /* 600 属于半粗体，比默认的 400 清晰，又不像 800 那么笨重 */
-    color: #2c3e50; /* 使用你侧边栏的深蓝色，比纯黑更高级 */
+    font-weight: 600;
+    color: #2c3e50;
     letter-spacing: 0.3px;
 }
 
 .user-id {
-    font-weight: 400; /* 正常粗细 */
-    color: #7f8c8d; /* 浅灰色，弱化视觉比重 */
-    font-size: 0.9em; /* 稍微小一点点 */
+    font-weight: 400;
+    color: #7f8c8d;
+    font-size: 0.9em;
 }
 .logo { flex: 1; font-family: 'Playfair Display', serif; font-size: 1.5rem; color: #1e4fa8; font-weight: 700; }
 
@@ -32,7 +30,6 @@ body {
     gap: 20px;
 }
 
-/* 通知铃铛与红点 */
 .notification-icon {
     position: relative;
     cursor: pointer;
@@ -44,28 +41,24 @@ body {
     right: -8px;
     background-color: var(--color-danger);
     color: white;
-    font-size: 0.7rem; /* 字体可以稍微小一点 */
+    font-size: 0.7rem;
 
-    /* 👇 核心修改：固定宽高，代替原来的 padding */
     width: 16px;
     height: 16px;
 
-    /* 使用 Flex 让数字在圆圈里绝对居中 */
     display: flex;
     justify-content: center;
     align-items: center;
 
-    border-radius: 50%; /* 现在宽高相等，就是完美的正圆了 */
+    border-radius: 50%;
 }
 
-/* ================= 3. 主体布局 (侧边栏 + 内容区) ================= */
 .main-container {
     display: flex;
     flex: 1;
     overflow: hidden;
 }
 
-/* 左侧边栏 */
 .sidebar {
     width: 250px;
     background-color: var(--color-sidebar);
@@ -93,23 +86,21 @@ body {
     font-size: 2rem;
     color: #fff;
     position: relative;
-    overflow: hidden; /* 防止图片超出圆角边界 */
+    overflow: hidden;
 }
 
-/* 默认头像表情的样式（保持原样居中即可） */
 .default-avatar {
     line-height: 1;
 }
 
-/* 自定义图片的样式 */
 .custom-avatar-img {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover; /* 保证图片等比例缩放铺满，不变形 */
-    z-index: 2; /* 确保图片盖在表情上面 */
+    object-fit: cover;
+    z-index: 2;
 }
 
 .nav-menu {
@@ -128,13 +119,12 @@ body {
     background-color: var(--color-primary);
 }
 
-/* 右侧内容区 */
 .content-area {
     flex: 1;
     padding: 30px;
     overflow-y: auto;
 }
-/* 隐藏所有内容区块，默认只显示 active 的 */
+
 .content-section {
     display: none;
 }
@@ -148,14 +138,12 @@ body {
     to { opacity: 1; transform: translateY(0); }
 }
 
-/* ================= 4. 内部组件样式 (卡片/按钮/标签) ================= */
 h2 {
     margin-bottom: 20px;
     color: var(--color-sidebar);
-    font-weight: 600; /* 👈 加这一行，不要那么粗 */
+    font-weight: 600;
 }
 
-/* 概览统计卡片 */
 .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -179,7 +167,7 @@ h2 {
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }
-/* 列表项样式 (用于商品、求购、订单) */
+
 .list-item {
     background-color: var(--color-surface);
     padding: 15px;
@@ -194,14 +182,13 @@ h2 {
 
 .list-info h4 {
     margin-bottom: 5px;
-    font-weight: 600; /* 👈 加这一行，标题清秀一点 */
+    font-weight: 600;
 }
 .list-info p {
     color: var(--color-text-muted);
     font-size: 0.9rem;
 }
 
-/* 标签与状态徽章 */
 .status-tag {
     display: inline-block;
     padding: 3px 8px;
@@ -222,8 +209,8 @@ h2 {
 .status-pending-meetup { background-color: #3498db; }
 .status-completed { background-color: var(--color-success); }
 .status-match { background-color: var(--color-primary); }
+.status-cancelled { background-color: #94a3b8; }
 
-/* 按钮 */
 .btn {
     border: none;
 }
@@ -236,10 +223,6 @@ h2 {
 
 .action-buttons { display: flex; gap: 10px; }
 
-
-/* ================= 5. 仪表盘交互组件样式 (动态渲染与编辑) ================= */
-
-/* 区块标题与按钮的布局 */
 .section-head {
     display: flex;
     justify-content: space-between;
@@ -251,13 +234,11 @@ h2 {
 .section-head h2 {
     margin-bottom: 0;
 }
-/* 修复截图中的问题：确保换行或同排时，按钮都有足够的间距 */
 .section-head .btn {
     margin-top: 15px;
     margin-bottom: 10px;
 }
 
-/* 添加表单 (New Listing / New Wanted) */
 .add-form {
     background: var(--color-surface);
     border: 1px dashed var(--color-border);
@@ -273,7 +254,6 @@ h2 {
     display: none;
 }
 
-/* 表单字段 (Add / Inline Edit 通用) */
 .edit-field {
     display: flex;
     flex-direction: column;
@@ -298,7 +278,6 @@ h2 {
     border-color: var(--color-primary);
 }
 
-/* 行内编辑表单 (Inline Edit) */
 .inline-edit {
     display: flex;
     flex-wrap: wrap;
@@ -321,13 +300,11 @@ h2 {
     gap: 6px;
 }
 
-/* 概览卡片下方的小字 */
 .stat-note {
     color: var(--color-text-muted);
     font-size: 0.78rem;
 }
 
-/* ================= 7. 订单/求购右侧操作区域 (匹配原版大小) ================= */
 .order-actions {
     display: flex;
     flex-direction: column;
@@ -338,19 +315,25 @@ h2 {
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 10px; /* 完美还原原版的 margin-top: 10px */
+    margin-top: 10px;
 }
 .order-actions .btn {
-    font-size: 0.8rem; /* 完美还原原版的字体大小 */
-    padding: 6px 12px; /* 配合小字体微调内边距，避免按钮看起来太臃肿 */
+    font-size: 0.8rem;
+    padding: 6px 12px;
 }
 
-/* 标签补充颜色 */
-.status-tag.new { background: #d5f5e3; color: #1e8449; }
-.status-tag.handwritten { background: #e8daef; color: #6c3483; }
-.status-tag.notes { background: #d6eaf8; color: #1f618d; }
+.status-tag.brand_new,
+.status-tag.new      { background: #d5f5e3; color: #1e8449; }
 
-/* ================= 6. 自定义弹窗 (替代原生 confirm) ================= */
+.status-tag.like_new { background: #d6eaf8; color: #1f618d; }
+
+
+.status-tag.handwritten { background: #e8daef; color: #6c3483; }
+.status-tag.printed     { background: #e5e7eb; color: #374151; }
+.status-tag.digital     { background: #ccfbf1; color: #0f766e; }
+
+.status-tag.notes    { background: #d6eaf8; color: #1f618d; }
+
 .custom-modal-overlay {
     position: fixed;
     top: 0;
@@ -396,7 +379,6 @@ h2 {
     gap: 12px;
 }
 
-/* ================= 8. 单独定制 Mark Fulfilled 按钮颜色 ================= */
 .btn-success {
     background-color: #10b981;
     color: white;
@@ -404,4 +386,285 @@ h2 {
 }
 .btn-success:hover {
     background-color: #059669;
+}
+
+.user-profile {
+    font-family: 'Inter', sans-serif;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 8px;
+    transition: background-color 0.2s ease;
+    user-select: none;
+}
+
+.user-profile:hover {
+    background-color: #f1f5f9;
+}
+
+.user-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 150px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    box-shadow: var(--shadow-md);
+    padding: 6px;
+    z-index: 200;
+}
+
+.user-dropdown[hidden] {
+    display: none;
+}
+
+.dropdown-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 0.92rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.dropdown-item:hover {
+    background-color: #fef2f2;
+    color: var(--color-danger);
+}
+
+.dropdown-item i {
+    width: 16px;
+    text-align: center;
+}
+
+.notif-item {
+    cursor: pointer;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notif-item:hover {
+    background-color: #f8fafc;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+.notif-item.unread {
+    border-left: 5px solid var(--color-primary);
+    background-color: #fff0f5;
+}
+
+.notif-item.unread:hover {
+    background-color: #fde8f0;
+}
+
+.notif-item .notif-info {
+    flex: 1;
+}
+
+.notif-item .notif-time {
+    font-size: 0.78rem;
+    color: #94a3b8;
+    margin-top: 6px;
+}
+
+.notif-unread-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--color-brand-accent);
+    flex-shrink: 0;
+    margin-left: 12px;
+}
+
+.list-item.order-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    cursor: default;
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.list-item.order-card.clickable {
+    cursor: pointer;
+}
+
+.list-item.order-card.clickable:hover {
+    border-color: #cbd5e1;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.list-item.order-card.expanded {
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 16px rgba(30, 79, 168, 0.12);
+}
+
+.list-item.order-card.terminal {
+    opacity: 0.92;
+}
+
+.order-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 15px;
+}
+
+.order-summary .list-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.order-summary .status-badge {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.order-actions-panel {
+    padding: 12px 15px 15px;
+    border-top: 1px dashed var(--color-border);
+}
+
+.order-actions-panel[hidden] {
+    display: none;
+}
+
+.order-actions-panel .action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.order-actions-panel .btn {
+    font-size: 0.85rem;
+    padding: 7px 16px;
+}
+
+.status-available { background-color: #10b981; }
+.status-reserved  { background-color: #f59e0b; color: #333; }
+.status-sold      { background-color: #64748b; }
+.status-removed { background-color: #ef4444; }
+
+/* ================= 11. Edit Profile modal ================= */
+.user-bio {
+    font-size: 0.8rem;
+    color: #aaa;
+    margin-top: 4px;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.dropdown-item-danger:hover {
+    background-color: #fef2f2;
+    color: var(--color-danger);
+}
+
+.profile-modal-content {
+    max-width: 440px;
+    text-align: left;
+    padding: 24px 26px;
+}
+
+.profile-modal-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--color-sidebar);
+    margin: 0 0 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.profile-avatar-editor {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.profile-avatar-preview {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    overflow: hidden;
+    position: relative;
+    flex-shrink: 0;
+    border: 2px solid var(--color-border);
+}
+
+.profile-avatar-preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-avatar-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.profile-upload-btn {
+    cursor: pointer;
+    margin: 0;
+    font-size: 0.85rem;
+    padding: 7px 14px;
+}
+
+.profile-avatar-actions .btn {
+    font-size: 0.85rem;
+    padding: 7px 14px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #334155;
+    margin-bottom: 20px;
+}
+
+.profile-field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d7e0ea;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 400;
+    resize: vertical;
+    color: #1e293b;
+}
+
+.profile-field textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(30, 79, 168, 0.12);
+}
+
+#profile-modal .custom-modal-actions {
+    justify-content: flex-end;
 }

@@ -8,155 +8,183 @@
     <link rel="stylesheet" href="css/tokens.css">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/layout.css">
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/post_item.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 
-    <style>
-        /* 针对发布页面的专属布局样式 */
-        .post-page-container {
-            max-width: 700px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-        .post-card {
-            background: var(--color-surface);
-            padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
-            border: 1px solid var(--color-border);
-        }
-        .post-card h2 {
-            margin-bottom: 20px;
-            color: var(--color-sidebar);
-        }
-        .post-form-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 20px;
-        }
-        .post-form-grid .edit-field {
-            font-size: 0.95rem;
-        }
-        .post-form-grid input,
-        .post-form-grid select,
-        .post-form-grid textarea {
-            padding: 12px;
-            font-size: 1rem;
-            border-radius: 8px;
-        }
-        .post-form-grid textarea {
-            resize: vertical;
-            min-height: 120px;
-            font-family: inherit;
-        }
-        .post-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-            margin-top: 10px;
-        }
-    </style>
 </head>
 <body>
-<!-- 导航栏 -->
-<header>
-    <a href="home.html" class="logo">
-        <i class="fas fa-book-open" aria-hidden="true"></i>
-        <span>CampusBookHub</span>
-    </a>
-    <nav class="main-nav">
-        <a href="home.html">Home</a>
-        <a href="wanted_board.html">Wanted Board</a>
-        <a href="dashboard.html">Dashboard</a>
-    </nav>
-    <div class="header-right header">
-        <div class="notification-icon" onclick="window.location.href='dashboard.html'">
-            🔔 <span class="badge">1</span>
-        </div>
-        <div class="user-profile">
-            <span class="user-name">WANG Yanzhen</span>
-            <span class="user-id">(24130117D)</span>
-        </div>
+
+<main class="post-page-container">
+    <!-- Top return bar -->
+    <div class="page-topbar">
+        <a href="dashboard.html" class="back-link">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            Back to Dashboard
+        </a>
+        <span class="brand-mini">
+            <i class="fas fa-book-open" aria-hidden="true"></i>
+            CampusBookHub
+        </span>
     </div>
-</header>
 
-<!-- 主体内容 -->
-<div class="post-page-container">
     <div class="post-card">
-        <h2>Post a New Item</h2>
-        <p style="color: var(--color-text-muted); margin-bottom: 25px; font-size: 0.9rem;">
-            Fill in the details below to list your textbook or notes on the board.
-        </p>
-
-        <form class="post-form-grid" id="post-item-form">
-            <label class="edit-field">
-                <span>Title / Book Name *</span>
-                <input name="title" type="text" required placeholder="e.g. Calculus: Early Transcendentals">
-            </label>
-
-            <div style="display: flex; gap: 20px;">
-                <label class="edit-field" style="flex: 1;">
-                    <span>Course Code</span>
-                    <input name="course" type="text" placeholder="e.g. AMA1110">
-                </label>
-                <label class="edit-field" style="flex: 1;">
-                    <span>Price ($) *</span>
-                    <input name="price" type="number" min="0" step="0.01" required placeholder="e.g. 150">
-                </label>
+        <div class="card-head">
+            <div class="card-icon">
+                <i class="fas fa-plus" aria-hidden="true"></i>
             </div>
+            <div>
+                <h1>Post a New Item</h1>
+                <p>Fill in the details below to list your textbook or study notes on the board.</p>
+            </div>
+        </div>
 
-            <label class="edit-field">
-                <span>Condition / Tag</span>
-                <select name="tag">
-                    <option value="used">Used - Good Condition</option>
-                    <option value="new">Brand New</option>
-                    <option value="handwritten">Handwritten Notes</option>
-                    <option value="notes">Printed Notes</option>
-                </select>
-            </label>
+        <form class="post-form-grid" id="post-item-form" novalidate>
+            <div id="post-error" role="alert" hidden></div>
 
-            <label class="edit-field">
-                <span>Description</span>
-                <textarea name="description" placeholder="Add details like edition, highlight marks, or meetup preference..."></textarea>
-            </label>
+            <!-- Basic Information -->
+            <section class="form-section">
+                <div class="section-label">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    Basic Information
+                </div>
+
+                <div class="form-row">
+                    <label class="edit-field">
+                        <span>Type *</span>
+                        <select name="type" required>
+                            <option value="textbook">Textbook</option>
+                            <option value="notes">Notes</option>
+                        </select>
+                    </label>
+                </div>
+
+                <label class="edit-field" style="margin-top: 16px;">
+                    <span>Title / Book Name *</span>
+                    <input name="title" type="text" required minlength="2" maxlength="120"
+                           placeholder="e.g. Calculus: Early Transcendentals">
+                </label>
+            </section>
+
+            <!-- Course Details -->
+            <section class="form-section">
+                <div class="section-label">
+                    <i class="fas fa-graduation-cap" aria-hidden="true"></i>
+                    Course Details
+                </div>
+
+                <div class="form-row">
+                    <label class="edit-field">
+                        <span>Course Code *</span>
+                        <input name="course_code" id="course-code-input"
+                               type="text" required
+                               pattern="[A-Za-z]{2,5}\d{3,4}[A-Za-z]?"
+                               title="2-5 letters + 3-4 digits (+ optional letter), e.g. COMP3421"
+                               placeholder="e.g. COMP3421">
+                    </label>
+
+                    <label class="edit-field">
+                        <span>Department</span>
+                        <input name="department" id="department-input"
+                               type="text" readonly
+                               placeholder="Auto-detected from course code">
+                    </label>
+                </div>
+
+                <label class="edit-field" style="margin-top: 16px;">
+                    <span>Major (optional)</span>
+                    <input name="major" type="text" maxlength="60"
+                           placeholder="e.g. Data Science">
+                </label>
+            </section>
+
+            <!-- Pricing & Condition -->
+            <section class="form-section">
+                <div class="section-label">
+                    <i class="fas fa-tag" aria-hidden="true"></i>
+                    Pricing &amp; Condition
+                </div>
+
+                <div class="form-row">
+                    <label class="edit-field">
+                        <span>Price *</span>
+                        <div class="price-input-wrap">
+                            <span class="currency">$</span>
+                            <input name="price" type="number" min="0" max="10000" step="0.01"
+                                   required placeholder="150">
+                        </div>
+                    </label>
+                </div>
+
+                <label class="edit-field" id="field-condition" style="margin-top: 16px;">
+                    <span>Condition *</span>
+                    <select name="condition">
+                        <option value="brand_new">Brand New</option>
+                        <option value="like_new">Like New</option>
+                        <option value="used">Used</option>
+                    </select>
+                </label>
+
+                <div class="form-row" style="margin-top: 16px;">
+                    <label class="edit-field" id="field-format" hidden>
+                        <span>Format *</span>
+                        <select name="format" disabled>
+                            <option value="handwritten">Handwritten</option>
+                            <option value="printed">Printed</option>
+                            <option value="digital">Digital</option>
+                        </select>
+                    </label>
+
+                    <label class="edit-field" id="field-language" hidden>
+                        <span>Language (optional)</span>
+                        <select name="language" disabled>
+                            <option value="">—</option>
+                            <option value="en">English</option>
+                            <option value="zh">Chinese</option>
+                            <option value="bilingual">Bilingual</option>
+                        </select>
+                    </label>
+                </div>
+            </section>
+
+            <!-- Description & Photo -->
+            <section class="form-section">
+                <div class="section-label">
+                    <i class="fas fa-pen" aria-hidden="true"></i>
+                    Description &amp; Photo
+                </div>
+
+                <label class="edit-field">
+                    <span>Description</span>
+                    <textarea name="description" maxlength="1000"
+                              placeholder="Edition, highlight marks, meetup preference..."></textarea>
+                </label>
+
+                <label class="edit-field" style="margin-top: 16px;">
+                    <span>Image (optional)</span>
+                    <input name="image" type="file" accept="image/*">
+                </label>
+            </section>
 
             <div class="post-actions">
-                <a href="dashboard.html" class="btn btn-outline" style="text-decoration: none;">Cancel</a>
-                <button type="submit" class="btn btn-primary">Publish Item</button>
+                <a href="dashboard.html" class="btn btn-outline" id="cancel-btn">
+                    <i class="fas fa-times" aria-hidden="true"></i>
+                    Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                    Publish Item
+                </button>
             </div>
         </form>
     </div>
-</div>
+</main>
 
-<script>
-    document.getElementById("post-item-form").addEventListener("submit", function(e) {
-        e.preventDefault();
+<script src="js/api.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/post_item.js" defer></script>
 
-        // 1. 获取表单数据
-        const formData = new FormData(this);
-        const newItem = {
-            id: Date.now(), // 使用时间戳作为唯一 ID
-            title: formData.get("title").trim(),
-            course: formData.get("course").trim() || "—",
-            price: Number(formData.get("price")) || 0,
-            tag: formData.get("tag"),
-            description: formData.get("description").trim()
-        };
-
-        // 2. 存入 localStorage (以便在 dashboard.html 中读取)
-        // 先读取现有的临时发布数据，如果没有则初始化为空数组
-        let tempListings = JSON.parse(localStorage.getItem("tempListings")) || [];
-        tempListings.push(newItem);
-        localStorage.setItem("tempListings", JSON.stringify(tempListings));
-
-        // 3. 提示并跳转回仪表盘
-        API.setSession(data.token, data.user);
-        window.location.href = 'dashboard.html';
-        window.location.href = "dashboard.html";
-    });
-</script>
 </body>
 </html>

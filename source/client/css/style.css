@@ -29,10 +29,6 @@ hr {
 .clearfix::before, .clearfix::after { content: ""; display: table; }
 .clearfix::after { clear: both; }
 
-
-/* =========================================
-   全局元素默认样式 (Global Elements)
-   ========================================= */
 body {
   font-family: var(--font-main), sans-serif;
   color: var(--color-text);

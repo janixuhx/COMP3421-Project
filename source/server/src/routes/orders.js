@@ -28,7 +28,7 @@ const TRANSITIONS = {
         cancel: { to: 'cancelled', actor: 'either' },
     },
     pending_meetup: {
-        confirm: { to: 'completed', actor: 'either' },
+        confirm: { to: 'completed', actor: 'buyer' },
         cancel: { to: 'cancelled', actor: 'either' },
     },
 };

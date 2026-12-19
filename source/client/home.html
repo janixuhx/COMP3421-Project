@@ -19,47 +19,55 @@
 </head>
 
 <body>
-  <!-- 导航栏 -->
-  <header>
-    <a href="index.html" class="logo">
-      <i class="fas fa-book-open" aria-hidden="true"></i>
-      <span>CampusBookHub</span>
-    </a>
-    <nav class="main-nav">
-      <a href="index.html" class="active">Home</a>
-      <a href="wanted_board.html">Wanted Board</a>
-      <a href="dashboard.html">Dashboard</a>
-    </nav>
-    <div>
-      <a href="login.html" class="btn-login" ><span>Login</span></a>
-    </div>
-  </header>
-  <!-- 欢迎横幅 -->
-  <div id="welcome-banner">
-    <span id="banner-text">Welcome back!</span>
-    <button id="banner-close" aria-label="Close">&times;</button>
+
+<!-- Navigation bar -->
+<header>
+  <a href="index.html" class="logo">
+    <i class="fas fa-book-open" aria-hidden="true"></i>
+    <span>CampusBookHub</span>
+  </a>
+  <nav class="main-nav">
+    <a href="index.html" class="active">Home</a>
+    <a href="wanted_board.html">Wanted Board</a>
+    <a href="dashboard.html">Dashboard</a>
+  </nav>
+  <div>
+    <a href="login.html" class="btn-login"><span>Login</span></a>
   </div>
+</header>
 
-  <!-- Hero 搜索区 -->
-  <section class="hero">
-    <h1 style="font-family: 'Playfair Display', serif;">Find Your Study Materials</h1>
-    <p>Buy and sell second-hand textbooks and study notes within PolyU.</p>
-    <div class="search-bar">
-      <label for="search-input" class="sr-only">Search courses</label>
-      <input id="search-input" type="text" placeholder="Search by course code, course title, or keywords...">
-      <button type="button" id="search-btn"><i class="fas fa-search"></i> Search</button>
-    </div>
-    <p id="search-error" style="display: none;">Please enter a keyword to search.</p>
-  </section>
+<!-- Welcome banner -->
+<div id="welcome-banner">
+  <span id="banner-text">Welcome back!</span>
+  <button id="banner-close" aria-label="Close">&times;</button>
+</div>
 
-  <!-- 商品展示区 -->
-  <main class="container">
-    <h2 class="section-title">Latest Textbooks</h2>
-    <div class="grid" id="home-card-grid"></div>
-  </main>
-  <script src="js/api.js" defer></script>
-  <script src="js/main.js" defer></script>
-  <script src="js/home.js" defer></script>
+<!-- Hero search section -->
+<section class="hero">
+  <h1 style="font-family: 'Playfair Display', serif;">Find Your Study Materials</h1>
+  <p>Buy and sell second-hand textbooks and study notes within PolyU.</p>
+  <div class="search-bar">
+    <label for="search-input" class="sr-only">Search courses</label>
+    <input id="search-input" type="text" placeholder="Search by course code, course title, or keywords...">
+    <button type="button" id="search-btn"><i class="fas fa-search"></i> Search</button>
+  </div>
+  <p id="search-error" style="display: none;">Please enter a keyword to search.</p>
+</section>
+
+<!-- Product showcase -->
+<main class="container">
+  <h2 class="section-title">Recent Listings</h2>
+  <div class="grid" id="home-card-grid"></div>
+
+  <div class="load-more-wrap" id="load-more-wrap" hidden>
+    <button type="button" class="load-more-btn" id="load-more-btn">Load More</button>
+    <p class="end-of-list" id="end-of-list" hidden>You've reached the end</p>
+  </div>
+</main>
+
+<script src="js/api.js" defer></script>
+<script src="js/main.js" defer></script>
+<script src="js/home.js" defer></script>
 </body>
 
 </html>

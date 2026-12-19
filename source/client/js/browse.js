@@ -1,3 +1,4 @@
+// ── Multi-select dropdowns ─────────────────────────────────────
 function initMultiSelect(containerId) {
     const root = document.getElementById(containerId);
     if (!root) return;
@@ -10,25 +11,45 @@ function initMultiSelect(containerId) {
     function updateSummary() {
         const labels = boxes.filter(b => b.checked).map(b => b.parentElement.textContent.trim());
         if (labels.length === 0 || labels.length === boxes.length) {
-            summary.textContent = PLACEHOLDER; return;
+            summary.textContent = PLACEHOLDER;
+            return;
         }
-        summary.textContent = labels.length <= 2 ? labels.join(', ') : `${labels.slice(0, 2).join(', ')} +${labels.length - 2}`;
+        summary.textContent = labels.length <= 2
+            ? labels.join(', ')
+            : `${labels.slice(0, 2).join(', ')} +${labels.length - 2}`;
     }
 
     toggle.addEventListener('click', () => {
         panel.hidden = !panel.hidden;
         toggle.setAttribute('aria-expanded', !panel.hidden);
     });
+
     boxes.forEach(b => b.addEventListener('change', updateSummary));
 
     const clearBtn = root.querySelector('[data-action="clear"]');
     const allBtn = root.querySelector('[data-action="all"]');
-    if (clearBtn) clearBtn.addEventListener('click', () => { boxes.forEach(b => b.checked = false); updateSummary(); });
-    if (allBtn) allBtn.addEventListener('click', () => { boxes.forEach(b => b.checked = true); updateSummary(); });
+
+    if (clearBtn) {
+        clearBtn.addEventListener('click', () => {
+            boxes.forEach(b => b.checked = false);
+            updateSummary();
+        });
+    }
+
+    if (allBtn) {
+        allBtn.addEventListener('click', () => {
+            boxes.forEach(b => b.checked = true);
+            updateSummary();
+        });
+    }
 
     document.addEventListener('click', e => {
-        if (!root.contains(e.target) && !panel.hidden) { panel.hidden = true; toggle.setAttribute('aria-expanded', 'false'); }
+        if (!root.contains(e.target) && !panel.hidden) {
+            panel.hidden = true;
+            toggle.setAttribute('aria-expanded', 'false');
+        }
     });
+
     updateSummary();
 }
 
@@ -36,10 +57,11 @@ initMultiSelect('condition-select');
 initMultiSelect('format-select');
 initMultiSelect('language-select');
 
+// ── Search mode tabs ───────────────────────────────────────────
 const modeRadios = document.querySelectorAll('input[name="searchMode"]');
 
 modeRadios.forEach(radio => {
-    radio.addEventListener('change', function() {
+    radio.addEventListener('change', function () {
         const isExact = this.value === 'exact';
 
         document.getElementById('textbook-fields').style.display = isExact ? 'block' : 'none';
@@ -71,36 +93,43 @@ if (initialChecked) {
     initialChecked.dispatchEvent(new Event('change'));
 }
 
+// ── Product card renderer ──────────────────────────────────────
 function createProductCard(item) {
     const article = document.createElement("article");
     article.className = "product-card";
 
-    // 1. 决定图片上的状态标签 (只保留一个)
     let statusTagHtml = "";
     if (item.type === "textbook") {
-        if (item.condition === "like_new") statusTagHtml = `<span class="status-tag image-tag-like-new">Like New</span>`;
-        else if (item.condition === "brand_new") statusTagHtml = `<span class="status-tag image-tag-brand-new">Brand New</span>`;
-        else statusTagHtml = `<span class="status-tag tag-used">Used</span>`;
+        if (item.condition === "like_new") {
+            statusTagHtml = `<span class="status-tag image-tag-like-new">Like New</span>`;
+        } else if (item.condition === "brand_new") {
+            statusTagHtml = `<span class="status-tag image-tag-brand-new">Brand New</span>`;
+        } else {
+            statusTagHtml = `<span class="status-tag tag-used">Used</span>`;
+        }
     } else if (item.type === "notes") {
-        if (item.format === "handwritten") statusTagHtml = `<span class="status-tag image-tag-handwritten">Handwritten</span>`;
-        else if (item.format === "printed") statusTagHtml = `<span class="status-tag tag-printed">Printed</span>`;
-        else statusTagHtml = `<span class="status-tag tag-digital">Digital</span>`;
+        if (item.format === "handwritten") {
+            statusTagHtml = `<span class="status-tag image-tag-handwritten">Handwritten</span>`;
+        } else if (item.format === "printed") {
+            statusTagHtml = `<span class="status-tag tag-printed">Printed</span>`;
+        } else {
+            statusTagHtml = `<span class="status-tag tag-digital">Digital</span>`;
+        }
     }
 
-    // 2. 决定课号旁边的类型徽章
     const typeLabel = item.type === 'textbook' ? 'Textbook' : 'Study Notes';
     const typeClass = item.type === 'textbook' ? 'type-textbook' : 'type-notes';
 
-    const imageUrl = item.image_path ? item.image_path : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
+    const imageUrl = item.image_path
+        ? item.image_path
+        : "https://images.unsplash.com/photo-1544947950-fa07a98d237f?auto=format&fit=crop&w=400&q=80";
 
-    // 3. 重新拼接 HTML
     article.innerHTML = `
         <div class="card-image-wrapper">
             <img src="${imageUrl}" alt="${item.title}">
             ${statusTagHtml}
         </div>
         <div class="card-content">
-            <!-- 👇 新增 meta-row，把课号和类型放在一起 -->
             <div class="meta-row">
                 <span class="course-code">${item.course_code}</span>
                 <span class="type-badge ${typeClass}">${typeLabel}</span>
@@ -122,6 +151,7 @@ function createProductCard(item) {
     return article;
 }
 
+// ── Fetch and render products ──────────────────────────────────
 async function fetchAndRenderProducts() {
     const grid = document.querySelector("#browse-product-grid");
     if (!grid) return;
@@ -148,6 +178,7 @@ async function fetchAndRenderProducts() {
         apiParams.set('type', 'notes');
     }
 
+    let deptSelect;
     if (activeMode === 'exact') {
         deptSelect = document.getElementById('department-textbook');
     } else {
@@ -162,12 +193,17 @@ async function fetchAndRenderProducts() {
 
     if (activeMode === 'exact') {
         const conds = Array.from(document.querySelectorAll('#condition-select input:checked'))
-            .map(cb => cb.value === 'new' ? 'brand_new' : (cb.value === 'like-new' ? 'like_new' : 'used'));
+            .map(cb => cb.value === 'new'
+                ? 'brand_new'
+                : (cb.value === 'like-new' ? 'like_new' : 'used'));
         if (conds.length > 0) apiParams.set('condition', conds.join(','));
     } else {
-        const formats = Array.from(document.querySelectorAll('#format-select input:checked')).map(cb => cb.value);
+        const formats = Array.from(document.querySelectorAll('#format-select input:checked'))
+            .map(cb => cb.value);
         if (formats.length > 0) apiParams.set('format', formats.join(','));
-        const languages = Array.from(document.querySelectorAll('#language-select input:checked')).map(cb => cb.value);
+
+        const languages = Array.from(document.querySelectorAll('#language-select input:checked'))
+            .map(cb => cb.value);
         if (languages.length > 0) {
             apiParams.set('language', languages.join(','));
         }
@@ -178,7 +214,7 @@ async function fetchAndRenderProducts() {
         apiParams.set('sort', sortSelect.value);
     }
 
-    console.log("准备请求的 URL:", `/listings?${apiParams.toString()}`);
+    console.log("Request URL:", `/listings?${apiParams.toString()}`);
 
     try {
         const data = await API.get(`/listings?${apiParams.toString()}`);
@@ -201,16 +237,16 @@ async function fetchAndRenderProducts() {
         }
 
     } catch (err) {
-        console.error("请求失败:", err);
+        console.error("Request failed:", err);
         grid.innerHTML = `<p style="color:red;">Error: ${err.message}</p>`;
     }
 }
 
+// ── Page initialization ────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const typeParam = urlParams.get('type');
 
-    // 2. 如果 URL 里指定了类型，自动帮你切换对应的 Tab 和表单
     if (typeParam === 'textbook') {
         document.querySelector('input[name="searchMode"][value="exact"]').checked = true;
         document.getElementById('textbook-fields').style.display = 'block';
@@ -223,6 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     fetchAndRenderProducts();
 
+    // ── Sidebar open / close ───────────────────────────────────
     const sidebar = document.getElementById('sidebar');
     const overlay = document.getElementById('sidebarOverlay');
     const filterBtn = document.getElementById('filterToggleBtn');
@@ -247,12 +284,14 @@ document.addEventListener('DOMContentLoaded', () => {
     closeBtn.addEventListener('click', closeSidebar);
     overlay.addEventListener('click', closeSidebar);
 
-    document.getElementById('searchForm').addEventListener('submit', function(e) {
+    // ── Filter form submission ─────────────────────────────────
+    document.getElementById('searchForm').addEventListener('submit', function (e) {
         e.preventDefault();
         fetchAndRenderProducts();
         closeSidebar();
     });
 
+    // ── Sort change ────────────────────────────────────────────
     const sortSelect = document.getElementById('browse-sort');
     if (sortSelect) {
         sortSelect.addEventListener('change', () => {
@@ -260,13 +299,13 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // ── Inline search ──────────────────────────────────────────
     const browseSearchInput = document.getElementById('browse-search-input');
     const browseSearchBtn = document.getElementById('browse-search-btn');
     const searchError = document.getElementById('browse-search-error');
     const searchContainer = document.getElementById('browse-search-container');
 
     if (browseSearchInput && browseSearchBtn) {
-        const urlParams = new URLSearchParams(window.location.search);
         const initialQ = urlParams.get('q');
         if (initialQ) browseSearchInput.value = initialQ;
 
@@ -281,7 +320,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!keyword) {
                 if (searchError) searchError.style.display = 'block';
                 if (searchContainer) searchContainer.classList.add('error');
-                setTimeout(() => { if (searchContainer) searchContainer.classList.remove('error'); }, 3000);
+                setTimeout(() => {
+                    if (searchContainer) searchContainer.classList.remove('error');
+                }, 3000);
                 return;
             }
 

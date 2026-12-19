@@ -497,15 +497,13 @@
     font-size: 1.1rem;
 }
 
-
 .meta-row {
     display: flex;
     align-items: center;
-    justify-content: space-between; /* 让课号靠左，标签靠右 */
+    justify-content: space-between;
     margin-bottom: 8px;
 }
 
-/* 覆盖原本 course-code 的边距 */
 .meta-row .course-code {
     margin-bottom: 0;
     font-size: 0.85rem;
@@ -514,7 +512,6 @@
     font-weight: 600;
 }
 
-/* 👇 新增：类型小徽章基础样式 */
 .type-badge {
     font-size: 0.7rem;
     font-weight: 700;
@@ -526,11 +523,11 @@
 
 .type-textbook,
 .type-notes {
-    background: transparent !important; /* 去掉背景色，或者用极浅的灰色如 #f8fafc */
-    color: #64748b; /* 中性灰，不抢眼 */
-    border: 1px solid #cbd5e1; /* 极细的浅灰边框 */
+    background: transparent !important;
+    color: #64748b;
+    border: 1px solid #cbd5e1;
     padding: 2px 6px;
-    font-size: 0.65rem; /* 字号再小一点点 */
+    font-size: 0.65rem;
     font-weight: 600;
     border-radius: 4px;
     letter-spacing: 0;

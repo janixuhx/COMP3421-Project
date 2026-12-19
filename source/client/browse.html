@@ -15,7 +15,7 @@
 </head>
 <body>
 
-<!-- 导航栏 -->
+<!-- Navigation bar -->
 <header>
   <a href="index.html" class="logo">
     <i class="fas fa-book-open" aria-hidden="true"></i>
@@ -31,10 +31,9 @@
   </div>
 </header>
 
-<!-- ================= 页面主体 ================= -->
+<!-- Main page layout -->
 <div class="page-layout">
   <main class="main-content">
-    <!-- 工具栏（筛选按钮 + 内联搜索框） -->
     <div class="toolbar">
       <button class="filter-toggle-btn" id="filterToggleBtn">
         <i class="fas fa-sliders-h"></i> Filter
@@ -54,22 +53,19 @@
           <input type="text" id="browse-search-input" placeholder="Search in results...">
           <button id="browse-search-btn" aria-label="Search"><i class="fas fa-search"></i></button>
         </div>
-        <!-- 报错提示 -->
         <span id="browse-search-error" class="inline-error-msg">Please enter a keyword.</span>
       </div>
     </div>
 
-    <!-- 右侧商品网格 -->
     <div class="product-grid" id="browse-product-grid"></div>
 
-    <!-- 底部提示容器，默认隐藏 -->
     <div id="end-of-list" class="end-of-list" style="display: none;">
       <i class="fas fa-check-circle"></i> You've reached the end of the list.
     </div>
   </main>
 </div>
 
-<!-- ================= 侧边栏  ================= -->
+<!-- Sidebar filter -->
 <div class="sidebar-overlay" id="sidebarOverlay"></div>
 <aside class="sidebar" id="sidebar">
   <button class="sidebar-close" id="sidebarClose"><i class="fas fa-times"></i></button>
@@ -89,7 +85,7 @@
       </label>
     </fieldset>
     <form class="search-form" id="searchForm" autocomplete="off">
-      <!-- 教材区块 -->
+      <!-- Textbook fields -->
       <div id="textbook-fields" class="search-fields-group">
         <div class="form-row">
           <label for="department-textbook">Department</label>
@@ -131,7 +127,8 @@
           </div>
         </div>
       </div>
-      <!-- 笔记区块 -->
+
+      <!-- Notes fields -->
       <div id="note-fields" class="search-fields-group" style="display: none;">
         <div class="form-row">
           <label for="department">Department</label>
@@ -191,13 +188,14 @@
           </div>
         </div>
       </div>
-      <!-- 提交按钮 -->
+
       <div class="form-actions">
         <button type="submit" class="btn btn-search-submit">Done</button>
       </div>
     </form>
   </section>
 </aside>
+
 <script src="js/api.js" defer></script>
 <script src="js/browse.js" defer></script>
 <script src="js/main.js" defer></script>

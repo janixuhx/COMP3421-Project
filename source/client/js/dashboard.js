@@ -967,3 +967,188 @@ document.addEventListener("DOMContentLoaded", function () {
     const markAllBtn = document.getElementById("mark-all-read-btn");
     if (markAllBtn) markAllBtn.addEventListener("click", markAllNotificationsRead);
 });
+
+// ── 11 · Edit Profile ──────────────────────────────────────────
+const DEFAULT_BIO = "This person is very mysterious and hasn't written anything.";
+
+function getProfileStorageKey() {
+    const uid = currentUser && currentUser.id ? currentUser.id : "guest";
+    return `cb_profile_${uid}`;
+}
+
+function getSavedProfile() {
+    try {
+        const raw = localStorage.getItem(getProfileStorageKey());
+        return raw ? JSON.parse(raw) : { bio: DEFAULT_BIO, avatar: "" };
+    } catch (err) {
+        return { bio: DEFAULT_BIO, avatar: "" };
+    }
+}
+
+function saveProfileToStorage(profile) {
+    localStorage.setItem(getProfileStorageKey(), JSON.stringify(profile));
+}
+
+function applyProfileToUI(profile) {
+    const safeProfile = profile || { bio: DEFAULT_BIO, avatar: "" };
+
+    const bioEl = document.getElementById("sidebar-bio");
+    if (bioEl) {
+        bioEl.textContent = (safeProfile.bio && safeProfile.bio.trim()) || DEFAULT_BIO;
+    }
+
+    const avatarWrap = document.querySelector(".user-info .avatar");
+    if (!avatarWrap) return;
+
+    let img = avatarWrap.querySelector(".profile-avatar-img");
+    const defaultIcon = avatarWrap.querySelector(".default-avatar");
+    const legacyImg = avatarWrap.querySelector(".custom-avatar-img");
+
+    if (safeProfile.avatar) {
+        if (!img) {
+            img = document.createElement("img");
+            img.className = "profile-avatar-img";
+            img.alt = "User Avatar";
+            avatarWrap.appendChild(img);
+        }
+        img.src = safeProfile.avatar;
+        img.style.display = "block";
+        if (defaultIcon) defaultIcon.style.display = "none";
+        if (legacyImg) legacyImg.style.display = "none";
+    } else {
+        if (img) img.remove();
+        if (defaultIcon) defaultIcon.style.display = "";
+        if (legacyImg) legacyImg.style.display = "none";
+    }
+}
+
+function resizeImageToDataUrl(file, maxSize = 256) {
+    return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onerror = function () { reject(new Error("Failed to read image")); };
+        reader.onload = function () {
+            const img = new Image();
+            img.onerror = function () { reject(new Error("Invalid image file")); };
+            img.onload = function () {
+                const scale = Math.min(maxSize / img.width, maxSize / img.height, 1);
+                const w = Math.round(img.width * scale);
+                const h = Math.round(img.height * scale);
+
+                const canvas = document.createElement("canvas");
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext("2d");
+                ctx.drawImage(img, 0, 0, w, h);
+
+                resolve(canvas.toDataURL("image/jpeg", 0.82));
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function initProfileModal() {
+    const modal = document.getElementById("profile-modal");
+    const editBtn = document.getElementById("edit-profile-btn");
+    const closeBtn = document.getElementById("profile-cancel-btn");
+    const saveBtn = document.getElementById("profile-save-btn");
+    const avatarInput = document.getElementById("profile-avatar-input");
+    const avatarPreview = document.getElementById("profile-avatar-preview");
+    const avatarResetBtn = document.getElementById("profile-avatar-reset-btn");
+    const bioInput = document.getElementById("profile-bio-input");
+
+    if (!modal || !editBtn) return;
+
+    let draftAvatar = "";
+    let draftBio = DEFAULT_BIO;
+
+    function renderAvatarPreview(src) {
+        avatarPreview.innerHTML = `<span class="default-avatar">👤</span>`;
+        if (src) {
+            const img = document.createElement("img");
+            img.src = src;
+            img.alt = "Avatar Preview";
+            avatarPreview.appendChild(img);
+        }
+    }
+
+    function openModal() {
+        const profile = getSavedProfile();
+        draftBio = profile.bio || DEFAULT_BIO;
+        draftAvatar = profile.avatar || "";
+
+        bioInput.value = draftBio;
+        renderAvatarPreview(draftAvatar);
+        modal.classList.add("active");
+    }
+
+    function closeModal() {
+        modal.classList.remove("active");
+    }
+
+    editBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const dropdown = document.getElementById("user-dropdown");
+        const profileTrigger = document.getElementById("user-profile-trigger");
+        if (dropdown) dropdown.hidden = true;
+        if (profileTrigger) {
+            profileTrigger.classList.remove("open");
+            profileTrigger.setAttribute("aria-expanded", "false");
+        }
+        openModal();
+    });
+
+    closeBtn.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (e) {
+        if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && modal.classList.contains("active")) {
+            closeModal();
+        }
+    });
+
+    avatarInput.addEventListener("change", async function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select an image file.");
+            this.value = "";
+            return;
+        }
+
+        try {
+            const dataUrl = await resizeImageToDataUrl(file, 256);
+            draftAvatar = dataUrl;
+            renderAvatarPreview(draftAvatar);
+        } catch (err) {
+            alert("Failed to process image: " + err.message);
+        } finally {
+            this.value = "";
+        }
+    });
+
+    avatarResetBtn.addEventListener("click", function () {
+        draftAvatar = "";
+        renderAvatarPreview("");
+    });
+
+    saveBtn.addEventListener("click", function () {
+        draftBio = (bioInput.value || "").trim() || DEFAULT_BIO;
+
+        const profile = {
+            bio: draftBio,
+            avatar: draftAvatar
+        };
+
+        saveProfileToStorage(profile);
+        applyProfileToUI(profile);
+        closeModal();
+    });
+}
+
+document.addEventListener("DOMContentLoaded", initProfileModal);

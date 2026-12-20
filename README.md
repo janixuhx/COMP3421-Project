@@ -5,14 +5,15 @@ A campus marketplace for second-hand textbooks and study notes, built for COMP34
 
 Students buy and sell in the same account. A seller lists a textbook (tagged
 `brand_new` / `like_new` / `used`) or a set of notes (tagged
-`handwritten` / `printed` / `digital`); a buyer either browses by course code, department,
-major, price and keyword, or posts a **wanted request** and lets the server find the
-seller for them. The matching engine runs in both directions, so whoever acts second
-gets connected automatically instead of having to search again.
+`handwritten` / `printed` / `digital`, with language `en` / `zh` / `bilingual`);
+a buyer either browses by course code, department, major, price and keyword, or posts
+a **wanted request** and lets the server find the seller for them. The matching engine
+runs in both directions, so whoever acts second gets connected automatically instead of
+having to search again.
 
 | | |
 |---|---|
-| Group | WANG Yanzhen (24130117D) — front-end · Zhang Shuyuan (24099052D) — back-end |
+| Group | WANG Yanzhen (24130117D) — front-end & integration · Zhang Shuyuan (24099052D) — back-end & database |
 | Stack | HTML / CSS / JavaScript client · Node.js + Express 5 server · SQLite database |
 | Coding route | **Vibe coding** (see `ai-use.md`) |
 
@@ -20,23 +21,18 @@ gets connected automatically instead of having to search again.
 
 ## 1. What is in the box
 
-```
-COMP3421_Project_<GroupID>/
+```text
+COMP3421_Project_Yanzhen_24130117D_Shuyuan_24099052D/
 ├── README.md
 ├── ai-use.md                       how AI was used, per module
-├── report.pdf                      (written separately)
-├── contribution-declaration.pdf    (signed separately)
-├── docs/
-│   ├── api-contract.md             endpoint table, validation rules, error codes
-│   ├── architecture.md             context diagram, component table, ERD, state machine
-│   ├── testing.md                  automated + manual test plan and results
-│   └── frontend-integration.md     how the client talks to the API, page by page
-├── demo/
-│   ├── README.md                   demo script and what to show
-│   └── api-walkthrough.sh          end-to-end API walkthrough (login → order → done)
+├── report.pdf                      final project report
+├── contribution-declaration.pdf    signed contribution declaration
+├── demo_video.mp4                  project demonstration video
+├── .env.example
+├── package.json
 └── source/
-    ├── client/                     front-end pages: html, css, js, img
-    ├── server/                     API
+    ├── client/                     front-end pages: html, css, js, img, video
+    ├── server/
     │   └── src/
     │       ├── app.js              Express app (routes, static, error handling)
     │       ├── server.js           listener + graceful shutdown
@@ -45,21 +41,18 @@ COMP3421_Project_<GroupID>/
     │       ├── middleware/         auth, upload, error handling
     │       ├── routes/             auth, listings, wanted, orders, notifications, matches, meta
     │       ├── services/           matching engine, notifications
+    │       ├── utils/              ApiError, Validator
     │       └── scripts/            seed, reset
     ├── database/
     │   ├── schema.sql              six tables, constraints and indexes
-    │   ├── seed.sql                demo users, listings, requests, orders
-    │   └── campusbookhub.db        created at runtime (not committed)
-    ├── tests/                      automated API tests
-    ├── uploads/                    listing images at runtime (not committed)
-    ├── .env.example
-    ├── .gitignore
+    │   └── seed.sql                demo users, listings, requests, orders, notifications
+    ├── tests/api/                  automated API tests
+    ├── uploads/                    listing images at runtime
     ├── package.json
     └── package-lock.json
 ```
 
-Everything runnable lives in `source/`, so all commands below start with
-`cd source`.
+Everything runnable lives in `source/`, so all commands below start with `cd source`.
 
 ## 2. Prerequisites
 
@@ -78,10 +71,10 @@ npm install
 
 ```bash
 cd source
-cp .env.example .env
+cp .env.example .env        # Windows: copy .env.example .env
 ```
 
-The server starts without an `.env` at all (development defaults). You only need it
+The server starts without an `.env` file using development defaults. You only need it
 to change the port or to set a real `JWT_SECRET`.
 
 | Variable | Default | Meaning |
@@ -102,21 +95,21 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 
 ## 5. Database setup
 
-The schema is applied automatically when the server starts (every statement is
-`CREATE ... IF NOT EXISTS`), so a fresh clone already has working empty tables. To get
-the demo data used in the report and the demo:
+The schema is applied automatically when the server starts (`CREATE ... IF NOT EXISTS`),
+so a fresh clone already has working empty tables. To load the demo data used in the
+report and demo:
 
 ```bash
-npm run db:seed      # load schema + demo rows (idempotent, clears demo tables first)
 npm run db:reset     # throw the database away and recreate empty tables
+npm run db:seed      # load schema + demo rows (idempotent, clears demo tables first)
 ```
 
-`db:seed` also runs the matching engine over the seeded data instead of inserting
-hand-written match rows, so the demo can never contain a pair the engine itself would
-reject (same course code and same listing type are hard requirements). Running it twice
-is harmless: matches are de-duplicated.
+`db:seed` also runs the real matching engine (`matching.runAll()`) over the seeded data
+instead of inserting hard-coded match rows, so the demo can never contain a pair the
+engine itself would reject (same course code and same listing type are hard filters).
+Running it twice is harmless: matches are de-duplicated.
 
-The database persists across restarts because it is a file, not memory:
+The database persists across restarts because it is stored on disk at
 `source/database/campusbookhub.db` (with `-wal` / `-shm` side files while running).
 
 ## 6. Run
@@ -127,8 +120,9 @@ npm start            # http://localhost:3000
 npm run dev          # same, restarting on file changes
 ```
 
-Open **http://localhost:3000/login.html** (or `/browse.html`). The Express app serves the client pages and
-the API from the same origin, so no CORS setup is needed for normal use.
+Open **http://localhost:3000/login.html** (or `/home.html` / `/browse.html`). The Express
+app serves both the client pages and the `/api` routes from the same origin, so no CORS
+setup is needed for normal use.
 
 Smoke test:
 
@@ -137,70 +131,57 @@ curl http://localhost:3000/api/health
 # {"ok":true,"data":{"db":"ok","uptime":3,"env":"development"}}
 ```
 
-## 7. Test accounts
+## 7. Demo accounts
 
-All demo accounts use the password **`Campus@2026`**.
+All seeded accounts share the password **`Comp3421@2026`** (per `source/database/seed.sql`;
+verify `seed.js` log output matches before final submission).
 
-| Student ID | Name | Role in the demo |
+| Student ID | Name | Department |
 |---|---|---|
-| `24130117` | Wang Yanzhen | seller with several listings, open wanted request |
-| `24099052` | Zhang Shuyuan | seller and buyer with a live order |
-| `23045678` | Chan Ka Ming | buyer, completed one order |
-| `23112233` | Li Wing Sze | seller of the reserved item |
-| `22104455` | Ho Chun Hei | seller of the sold item |
+| `24130117D` | WANG Yanzhen | COMP |
+| `24167530D` | Ben Ho | AMA |
+| `26136989R` | Cindy Mak | EEE |
+| `22941585D` | David Yau | ME |
+| `26777604R` | Elaine Ng | BEST |
+
+*(25 student accounts in total are seeded across PolyU departments; guest browsing is also supported from the login page.)*
 
 ## 8. Main flows to try
 
-1. **Register / log in** — `register.html`, `login.html`. The student ID must be eight digits.
-2. **Browse and filter** — `browse.html?course_code=COMP3421&type=notes`.
-3. **List an item** — `post_item.html`; a listing on `COMP3421` fires the matching engine
-   and produces a notification for the buyer who posted wanted request #1.
-4. **Post a wanted request** — `wanted_board.html`; it immediately matches available listings.
-5. **Order** — `item_details.html` → *Order now* → `orders.html`; move the order
-   `pending_payment` → `pending_meetup` → `completed`, or cancel it.
-6. **Dashboard** — `dashboard.html` shows unread notifications, my listings and my orders.
+1. **Log in / Guest mode** — `login.html`. Log in with a seeded account or browse as a guest.
+2. **Home & browse** — `home.html`, `browse.html`. Filter by `textbook` / `notes`, department, condition, format, language, keyword, and sort order.
+3. **Item details & order** — `item_details.html`. Inspect metadata and seller info, save items, or place an order.
+4. **List an item** — `post_item.html`. Upload an optional JPEG/PNG/WEBP image (<= 5 MB); creating a listing triggers the matching engine automatically.
+5. **Wanted board** — `wanted_board.html`. Browse and post wanted requests; matching runs automatically against available listings.
+6. **Dashboard** — `dashboard.html`. Manage My Listings, Wanted Requests, Orders (`pending_payment` -> `pending_meetup` -> `completed` or `cancelled`), Notifications (mark as read), and Profile.
 
-## 9. API
-
-Full endpoint table, request fields, validation rules and error codes:
-[`docs/api-contract.md`](docs/api-contract.md).
-
-Base path `/api`. Protected routes take `Authorization: Bearer <token>`.
-
-## 10. Tests
+## 9. Tests
 
 ```bash
+cd source
 npm test
 ```
 
-The suite drives the real Express app through supertest against a temporary SQLite file,
-so it exercises routes, validation, authorisation and the state machine — not mocks.
+The automated suite (35 tests across `auth`, `listings`, `orders`, and `matching`) drives
+the real Express app through `supertest` against temporary SQLite databases seeded from
+`source/database/seed.sql`, leaving `campusbookhub.db` untouched.
 
-Manual test table with steps and results: `docs/testing.md`.
-
-## 11. Deployment
-
-_(filled in when the deployment is live)_
-
-- URL: `TBD`
-- Host: `TBD`
-- The deployed build serves both the pages and `/api`; `GET /api/health` reports the database state.
-
-## 12. Known limitations
+## 10. Known limitations
 
 - **Payment is simulated.** `pending_payment` records that the buyer says they have paid;
-  no gateway is integrated, which the brief allows (no real payment details may be stored).
+  no payment gateway is integrated.
 - **No real-time push.** Notifications are stored server-side and read when a page loads
   or refreshes; there is no WebSocket channel.
-- **Single-process SQLite.** Correct and fast for a course project, but it does not scale
-  across multiple app servers.
-- **Image storage is local disk.** On an ephemeral cloud host, uploaded images are lost on
-  redeploy even though database rows survive; the demo data therefore ships without images.
+- **Single-process SQLite.** Fast and reliable for a course project, but not designed to
+  scale across multiple app servers.
+- **Image storage is local disk.** Uploaded images are validated by magic bytes (max 5 MB)
+  without server-side downscaling; on an ephemeral cloud host, uploaded files are lost on
+  redeploy.
 - **No email verification.** Student IDs are validated by format and uniqueness, not
   against the University registry.
 - **English-only UI.** No internationalisation layer.
 
-## 13. Third-party assets
+## 11. Third-party assets
 
 | Asset | Licence |
 |---|---|
@@ -210,4 +191,6 @@ _(filled in when the deployment is live)_
 | jsonwebtoken | MIT |
 | multer | MIT |
 | express-rate-limit | MIT |
-| Images in `images/` | team-created placeholders |
+| Images in `source/client/img/` | team-created placeholders |
+~~~[cite: 41, 47, 49]
+
